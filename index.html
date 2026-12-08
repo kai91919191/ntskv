@@ -61,7 +61,7 @@ body.has-open { background: var(--bg-open); }
           mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 56%, transparent);
 }
 .list {
-  display: flex; flex-direction: column;
+  display: flex; flex-direction: column; gap: 0.8em;   /* the room between the titles */
   box-sizing: border-box; min-height: 100%;
   padding: var(--top) var(--gutter) 44vh;
 }
@@ -96,7 +96,6 @@ body.has-open .entry:not(.on) .title:hover { color: var(--ink); }
 body.descent { -webkit-user-select: none; user-select: none; }
 body.descent .title, body.descent .brand { cursor: default; }
 .title.code { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; letter-spacing: 0.01em; }
-.title.bits { padding: 0.18em 0; }
 .title .b { transition: opacity 1.5s ease; }
 body.fading .title .b { opacity: 0; }
 body.gone .list { visibility: hidden; }
@@ -131,6 +130,7 @@ body.gone .scroll { overflow: hidden; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @media (pointer: coarse) {
+  .list { gap: 0.4em; }                      /* rows are already tall on touch screens */
   .title { min-height: 44px; }
   .return-slot { height: 44px; }             /* same height as a title row, so the button sits on its line */
   .return { min-height: 44px; padding-top: 0; padding-bottom: 0; }
@@ -187,7 +187,7 @@ body.gone .scroll { overflow: hidden; }
   'use strict';
 
   // ---- Settings ----------------------------------------------------------------
-  var WEAR_CLICKS = 17;     // clicks it takes to wear the logo away; the last one starts the descent
+  var WEAR_CLICKS = 17;     // clicks on the logo it takes to wear it away; the last one starts the descent
   var HEX_HOLD = 2000;      // ms the words rest as hex before turning to bits (a click skips the wait)
   var FADE_SPREAD = 3200;   // ms over which the bits begin to go, one by one
   var FADE_EACH = 1500;     // ms each bit takes to fade
@@ -584,9 +584,10 @@ body.gone .scroll { overflow: hidden; }
   }
 
   // ---- 4. The sequence ----------------------------------------------------------
-  // Clicks 1 to 17 wear the logo away. The 17th also starts the descent: the words turn to hex,
-  // then to bits. The next click lets the bits fade. The click after that brings a return button,
-  // and return puts everything back.
+  // Only clicks on the logo wear it away; clicks anywhere else just do their normal job.
+  // The 17th click on the logo also starts the descent: the words turn to hex, then to bits.
+  // From there any click moves on: the next lets the bits fade, the one after brings a return
+  // button, and return puts everything back.
   var clicks = 0;
   var phase = 'live';       // live, hex, bits, fading, gone, return, restoring
   var busy = false;
@@ -670,9 +671,10 @@ body.gone .scroll { overflow: hidden; }
   document.addEventListener('click', function (e) {
     if (returnBtn.contains(e.target)) return;              // the return button answers for itself
     if (phase === 'live') {
+      if (!brand.contains(e.target)) return;               // nothing but the logo wears the logo
       clicks++;
       logo.wearTo(Math.min(1, clicks / WEAR_CLICKS) * 1.02);
-      if (clicks < WEAR_CLICKS) return;                    // an ordinary click: it still does its normal job
+      if (clicks < WEAR_CLICKS) return;                    // the logo still does its normal job: back to the list
       swallow(e);
       descend();
       return;
