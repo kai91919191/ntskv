@@ -86,6 +86,10 @@ body.has-open .entry:not(.on) .title:hover { color: var(--ink); }
 @media (hover: hover) and (pointer: fine) {
   body:not(.has-open) .list:has(.title:hover) .title:not(:hover) { color: var(--ink-hover-dim); }
 }
+/* The wearing-away logo: a canvas laid over the image, a little larger so dust can drift off it. */
+.brand { position: relative; }
+.brand canvas { position: absolute; top: 0; right: 0; pointer-events: none; }
+.brand.worn img { visibility: hidden; }
 @media (pointer: coarse) { .title { min-height: 44px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
 </style>
@@ -94,7 +98,7 @@ body.has-open .entry:not(.on) .title:hover { color: var(--ink); }
 <div class="site">
   <h1 class="brand-wrap">
     <button type="button" class="brand" aria-label="NTSKV, back to the list">
-      <img src="ntskv.svg" alt="" width="584" height="381">
+      <img src="ntskv.png" alt="" width="366" height="240">
     </button>
   </h1>
 
@@ -276,6 +280,168 @@ body.has-open .entry:not(.on) .title:hover { color: var(--ink); }
   ['wheel', 'touchmove'].forEach(function (type) {
     scroller.addEventListener(type, function () { following = false; }, { passive: true });
   });
+})();
+</script>
+<script>
+// ---- The logo wears away -----------------------------------------------------
+// Every click or tap anywhere on the page rubs a little more of the NTSKV logo off,
+// right side first, shedding dust that drifts away. About 17 clicks and it is gone.
+// It comes back when the page is reloaded.
+(function () {
+  var STEP = 0.06;          // share of the ink removed per click
+  var EXTRA_LEFT = 56;      // CSS px of room around the logo for the dust
+  var EXTRA_BOTTOM = 40;
+  var brand = document.querySelector('.brand');
+  var img = brand.querySelector('img');
+  var cvs = document.createElement('canvas');
+  cvs.setAttribute('aria-hidden', 'true');
+  var ctx = cvs.getContext('2d');
+  var off = document.createElement('canvas');
+  var offCtx = off.getContext('2d');
+
+  var E = 0, target = 0;           // how worn the logo is now, and where it is heading (0 = new, 1 = gone)
+  var W = 0, H = 0, lx = 0, ly = 0, dpr = 1;
+  var A, D, order, ptr = 0, data, frame;
+  var ink = '#1C130C';
+  var P = [], MAXP = 900;          // dust particles
+  var running = false, last = 0, ready = false;
+
+  function calm() { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
+
+  function hash(x, y) {
+    var h = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263);
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+  }
+  function noise(x, y) {
+    var xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+    var u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+    var a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+  }
+
+  function build() {
+    if (!img.naturalWidth || !img.offsetWidth) return;
+    dpr = Math.min(window.devicePixelRatio || 1, 3);
+    var cssW = brand.clientWidth + EXTRA_LEFT, cssH = brand.clientHeight + EXTRA_BOTTOM;
+    cvs.style.width = cssW + 'px';
+    cvs.style.height = cssH + 'px';
+    cvs.width = Math.round(cssW * dpr);
+    cvs.height = Math.round(cssH * dpr);
+    W = Math.max(1, Math.round(img.offsetWidth * dpr));
+    H = Math.max(1, Math.round(img.offsetHeight * dpr));
+    lx = Math.round((img.offsetLeft + EXTRA_LEFT) * dpr);
+    ly = Math.round(img.offsetTop * dpr);
+    off.width = W; off.height = H;
+    offCtx.clearRect(0, 0, W, H);
+    offCtx.drawImage(img, 0, 0, W, H);
+    frame = offCtx.getImageData(0, 0, W, H);   // throws if the image cannot be read; caught below
+    data = frame.data;
+    var n = W * H;
+    A = new Float32Array(n);
+    D = new Float32Array(n);
+    var inked = [];
+    for (var i = 0; i < n; i++) {
+      var a = data[i * 4 + 3] / 255;
+      A[i] = a;
+      if (a < 0.02) continue;
+      var x = i % W, y = (i / W) | 0, u = x / H, v = y / H;
+      // Blotchy noise so it erodes in clusters, plus the right side wearing first,
+      // and faint parts of the ink (already worn) going before solid ones.
+      var raw = 0.32 * noise(u * 7, v * 7) + 0.2 * noise(u * 23, v * 23) + 0.1 * hash(x + 7, y + 3)
+              + 0.38 * (1 - x / W);
+      D[i] = raw * (0.7 + 0.3 * a);
+      inked.push(i);
+    }
+    // Re-rank so every click removes the same share of ink.
+    inked.sort(function (p, q) { return D[p] - D[q]; });
+    order = new Uint32Array(inked);
+    for (var k = 0; k < order.length; k++) D[order[k]] = (k + 1) / order.length;
+    ptr = 0;
+    while (ptr < order.length && D[order[ptr]] <= E) ptr++;
+    var c = getComputedStyle(document.body).getPropertyValue('--ink').trim();
+    if (c) ink = c;
+    if (!cvs.parentNode) brand.appendChild(cvs);
+    brand.classList.add('worn');
+    ready = true;
+    draw();
+  }
+
+  function draw() {
+    var fade = 1 - 0.45 * Math.min(1, E);
+    for (var i = 0, n = A.length; i < n; i++) {
+      var a = A[i];
+      if (a < 0.02) continue;
+      var keep = (D[i] - E) / 0.03;
+      keep = keep < 0 ? 0 : keep > 1 ? 1 : keep;
+      data[i * 4 + 3] = a * keep * fade * 255;
+    }
+    offCtx.putImageData(frame, 0, 0);
+    ctx.clearRect(0, 0, cvs.width, cvs.height);
+    ctx.drawImage(off, lx, ly);
+    if (P.length) {
+      ctx.fillStyle = ink;
+      for (var j = 0; j < P.length; j++) {
+        var p = P[j], t = p.age / p.life;
+        ctx.globalAlpha = 0.85 * (1 - t) * (1 - t);
+        ctx.fillRect(p.x, p.y, p.s, p.s);
+      }
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  function shed(upTo) {
+    // Pixels that wore off since last frame; some of them become dust.
+    while (ptr < order.length && D[order[ptr]] <= upTo) {
+      var i = order[ptr++];
+      if (A[i] > 0.3 && P.length < MAXP && Math.random() < 0.3) {
+        P.push({
+          x: lx + (i % W), y: ly + ((i / W) | 0),
+          vx: (22 + Math.random() * 70) * dpr, vy: (-20 + Math.random() * 28) * dpr,
+          age: 0, life: 0.7 + Math.random() * 1.1,
+          s: dpr * (Math.random() < 0.2 ? 1.7 : 1)
+        });
+      }
+    }
+  }
+
+  function tick(now) {
+    var dt = Math.min(0.05, (now - last) / 1000 || 0.016);
+    last = now;
+    var prev = E;
+    E += (target - E) * (1 - Math.exp(-dt / 0.45));   // eases there slowly
+    if (Math.abs(target - E) < 0.0005) E = target;
+    if (E > prev) shed(E);
+    for (var j = P.length - 1; j >= 0; j--) {
+      var p = P[j];
+      p.age += dt;
+      if (p.age >= p.life) { P.splice(j, 1); continue; }
+      p.vx *= 1 - 0.6 * dt; p.vy -= 6 * dpr * dt;      // drag, and a slight lift
+      p.x += p.vx * dt; p.y += p.vy * dt;
+    }
+    draw();
+    if (E !== target || P.length) requestAnimationFrame(tick);
+    else running = false;
+  }
+
+  function wear() {
+    if (target >= 1.02) return;
+    target = Math.min(1.02, target + STEP);
+    if (!ready) { img.style.opacity = String(Math.max(0, 1 - target)); return; }
+    if (calm()) { E = target; while (ptr < order.length && D[order[ptr]] <= E) ptr++; draw(); return; }
+    if (!running) { running = true; last = performance.now(); requestAnimationFrame(tick); }
+  }
+
+  function start() {
+    try { build(); } catch (err) { ready = false; brand.classList.remove('worn'); }
+  }
+  if (img.complete && img.naturalWidth) start(); else img.addEventListener('load', start);
+  var resizeTimer;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () { if (ready) { P = []; start(); } }, 150);
+  });
+  document.addEventListener('click', wear, true);
 })();
 </script>
 </body>

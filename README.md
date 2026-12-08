@@ -2,6 +2,8 @@
 
 The NTSKV website: one page with a list of titles. Clicking a title opens its text and lightens the background.
 
+Every click or tap on the page wears the logo away a little, right side first, with dust drifting off it. After about 17 clicks it is gone; a reload brings it back. `STEP` in the last script sets how fast it goes.
+
 Below "Hello", the titles show their own backbone: the bytes of each word, first in hex, then in binary. Opening one decodes it back into the word.
 
 Live at https://kai91919191.github.io/ntskv/
@@ -9,7 +11,7 @@ Live at https://kai91919191.github.io/ntskv/
 ## Files
 
 - `index.html` holds the page, its styles and its script.
-- `ntskv.svg` is the wordmark.
+- `ntskv.png` is the wordmark: worn, letterpress-style lettering with a transparent background.
 - `favicon.svg` is the browser tab icon.
 
 ## Editing the text
