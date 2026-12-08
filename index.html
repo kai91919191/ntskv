@@ -23,7 +23,10 @@
   --gutter: 0.75em;
   --top: max(22vh, 5.4em);   /* where the first line sits */
 }
+/* Quick taps must never zoom the page (the logo gets tapped many times in a row). Pinch zoom still works. */
+* { touch-action: manipulation; }
 html, body { margin: 0; height: 100%; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body {
   background: var(--bg);
   color: var(--ink);
@@ -46,7 +49,7 @@ body.has-open { background: var(--bg-open); }
   font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.brand { position: relative; display: block; padding: var(--gutter); }
+.brand { position: relative; display: block; padding: var(--gutter); -webkit-user-select: none; user-select: none; }
 .brand img { display: block; height: 1.6em; width: auto; }
 /* The wearing-away logo: a canvas laid over the image, a little larger so dust can drift off it. */
 .brand canvas { position: absolute; top: 0; right: 0; pointer-events: none; }
@@ -87,15 +90,14 @@ body.has-open { background: var(--bg-open); }
 body.has-open .entry:not(.on) .title { color: var(--ink-dim); }
 body.has-open .entry:not(.on) .title:hover { color: var(--ink); }
 @media (hover: hover) and (pointer: fine) {
-  body:not(.has-open):not(.descent) .list:has(.title:hover) .title:not(:hover) { color: var(--ink-hover-dim); }
+  body:not(.has-open) .list:has(.title:hover) .title:not(:hover) { color: var(--ink-hover-dim); }
 }
 
-/* The descent: once the logo is gone, every word is shown as its own bytes.
-   Tabular digits keep the bits in a grid, and lines break only between whole bytes
-   (the script leaves an invisible break point after each one). */
-body.descent { -webkit-user-select: none; user-select: none; }
-body.descent .title, body.descent .brand { cursor: default; }
+/* Titles resting as code (hex, then bits). Tabular digits keep the bits in a grid, and lines break
+   only between whole bytes (the script leaves an invisible break point after each one).
+   An opened title reads as its real word again. */
 .title.code { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; letter-spacing: 0.01em; }
+.title.code.decoded { font-variant-numeric: normal; overflow-wrap: normal; letter-spacing: 0.02em; }
 .title .b { transition: opacity 1.5s ease; }
 body.fading .title .b { opacity: 0; }
 body.gone .list { visibility: hidden; }
@@ -142,7 +144,7 @@ body.gone .scroll { overflow: hidden; }
 <div class="site">
   <h1 class="brand-wrap">
     <button type="button" class="brand" aria-label="NTSKV, back to the list">
-      <img src="ntskv.png" alt="" width="366" height="240">
+      <img src="ntskv.png" alt="" width="366" height="240" draggable="false">
     </button>
   </h1>
 
@@ -187,8 +189,7 @@ body.gone .scroll { overflow: hidden; }
   'use strict';
 
   // ---- Settings ----------------------------------------------------------------
-  var WEAR_CLICKS = 17;     // clicks on the logo it takes to wear it away; the last one starts the descent
-  var HEX_HOLD = 2000;      // ms the words rest as hex before turning to bits (a click skips the wait)
+  var WEAR_CLICKS = 17;     // clicks on the logo it takes to wear it away; the last one turns the words to hex
   var FADE_SPREAD = 3200;   // ms over which the bits begin to go, one by one
   var FADE_EACH = 1500;     // ms each bit takes to fade
   var RETURN_WAIT = 8000;   // ms of empty page before the return button shows by itself (a click shows it at once)
@@ -215,16 +216,25 @@ body.gone .scroll { overflow: hidden; }
   document.addEventListener('pointerdown', function () { keyboard = false; }, true);
 
   // ---- 1. The list: open and close ---------------------------------------------
+  // This works the same whether the titles rest as words, as hex or as bits.
+  var mode = 'words';       // how the titles rest: 'words', then 'hex', then 'bits'
   var open = null;
   var following = false;
   var followRaf = 0;
 
-  function setOpen(entry) {
+  // instant: change without the little animations (used when a bigger change is about to play)
+  function setOpen(entry, instant) {
+    var was = open;
     open = entry;
     entries.forEach(function (e) {
       var on = e === entry;
+      var btn = e.querySelector('.title');
       e.classList.toggle('on', on);
-      e.querySelector('.title').setAttribute('aria-expanded', on ? 'true' : 'false');
+      btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+      if (mode !== 'words') {
+        if (on) showWord(btn, instant);                    // an open title reads as its real word
+        else if (e === was) showCode(btn, instant);        // and goes back to code when it closes
+      }
     });
     body.classList.toggle('has-open', !!entry);
   }
@@ -252,9 +262,9 @@ body.gone .scroll { overflow: hidden; }
     followRaf = requestAnimationFrame(step);
   }
 
-  function closeAll() {
+  function closeAll(instant) {
     following = false;
-    setOpen(null);
+    setOpen(null, instant === true);
     scroller.scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' });
   }
 
@@ -270,10 +280,10 @@ body.gone .scroll { overflow: hidden; }
     });
   });
 
-  brand.addEventListener('click', closeAll);
+  brand.addEventListener('click', function () { closeAll(); });
 
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && open && phase === 'live') {
+    if (e.key === 'Escape' && open && phase === 'live' && !busy) {
       var btn = open.querySelector('.title');
       closeAll();
       btn.focus({ preventScroll: true });
@@ -443,8 +453,8 @@ body.gone .scroll { overflow: hidden; }
     return { wearTo: wearTo };
   })();
 
-  // ---- 3. The words: characters, then hex, then bits, then nothing ---------------
-  // Every stage is worked out from the title's own text (UTF-8, so Japanese works too).
+  // ---- 3. The words: characters, hex, bits ---------------------------------------
+  // Every form is worked out from the title's own text (UTF-8, so Japanese works too).
   var ZW = '​';                    // zero-width space: a line may break here, between bytes, and nowhere else
   var HEX = '0123456789abcdef';
   var encoder = new TextEncoder();
@@ -454,6 +464,11 @@ body.gone .scroll { overflow: hidden; }
   function bytesOf(text) { return Array.prototype.slice.call(encoder.encode(text)); }
   function hex(b) { return HEX[b >> 4] + HEX[b & 15]; }
   function bin(b) { return ('0000000' + b.toString(2)).slice(-8); }
+  function charsOf(btn) { return Array.from(btn.dataset.word); }   // whole characters, so one kanji stays one unit
+  // Each character of a title as hex or as bits.
+  function encodedChars(btn, as) {
+    return charsOf(btn).map(function (c) { return bytesOf(c).map(as === 'hex' ? hex : bin).join(ZW); });
+  }
 
   // Stand-in digits for the character that is turning right now. Seeded, so they hold still between ticks.
   function flicker(len, digits, seed) {
@@ -464,12 +479,57 @@ body.gone .scroll { overflow: hidden; }
     }
     return out;
   }
+  function stop(btn) { cancelAnimationFrame(btn._raf); }
+
+  // One title changing by itself: render(k, seed) returns its text with the first k of n units turned.
+  function play(btn, n, base, per, render) {
+    stop(btn);
+    if (calm()) { btn.textContent = render(n, 0); return; }
+    var t0 = performance.now(), dur = base + n * per, lastK = -1, lastTick = -1;
+    function frame(now) {
+      var q = Math.min(1, Math.max(0, (now - t0) / dur));
+      var k = q >= 1 ? n : Math.floor(q * n), tick = Math.floor(now / 50);
+      if (k !== lastK || tick !== lastTick) {
+        lastK = k; lastTick = tick;
+        btn.textContent = render(k, tick * 131 + k);
+      }
+      if (q < 1) btn._raf = requestAnimationFrame(frame);
+    }
+    frame(t0);
+  }
+
+  // An opened title reads as its real word: the code resolves into letters, left to right.
+  function showWord(btn, instant) {
+    var chars = charsOf(btn);
+    var digits = mode === 'bits' ? '01' : HEX;
+    btn.classList.add('decoded');
+    if (instant) { stop(btn); btn.textContent = btn.dataset.word; return; }
+    play(btn, chars.length, 200, 30, function (k, seed) {
+      var rest = chars.slice(k).map(function (c, j) { return c === ' ' ? ' ' : flicker(1, digits, seed + j * 7); });
+      return chars.slice(0, k).concat(rest).join('');
+    });
+  }
+
+  // A closed title goes back to the code the page is resting in.
+  function showCode(btn, instant) {
+    var enc = encodedChars(btn, mode);
+    btn.classList.remove('decoded');
+    if (instant) { stop(btn); btn.textContent = enc.join(ZW); return; }
+    var chars = charsOf(btn);
+    var digits = mode === 'bits' ? '01' : HEX;
+    play(btn, chars.length, 160, 22, function (k, seed) {
+      if (k >= chars.length) return enc.join(ZW);
+      var edge = flicker(enc[k].split(ZW).join('').length, digits, seed);
+      return enc.slice(0, k).concat(edge).join(ZW) + chars.slice(k + 1).join('');
+    });
+  }
 
   // One pass over every title, top to bottom. plan(btn) says how many units a title has;
   // render(plan, k, seed) returns its text with the first k units already turned.
   function sweep(opts, done) {
     var plans = titles.map(function (btn, i) {
       var p = opts.plan(btn);
+      stop(btn);
       p.btn = btn;
       p.start = i * opts.stagger;
       p.dur = opts.base + p.n * opts.per;
@@ -499,16 +559,18 @@ body.gone .scroll { overflow: hidden; }
     requestAnimationFrame(frame);
   }
 
+  // words → hex, every title
   function toHex(done) {
     titles.forEach(function (btn) {
       btn.setAttribute('aria-label', btn.dataset.word);   // screen readers keep hearing the word
       btn.classList.add('code');
+      btn.classList.remove('decoded');
     });
     sweep({
       stagger: 130, base: 260, per: 36,
       plan: function (btn) {
-        var chars = Array.from(btn.dataset.word);          // whole characters, so one kanji stays one unit
-        return { n: chars.length, chars: chars, enc: chars.map(function (c) { return bytesOf(c).map(hex).join(ZW); }) };
+        var chars = charsOf(btn);
+        return { n: chars.length, chars: chars, enc: encodedChars(btn, 'hex') };
       },
       render: function (p, k, seed) {
         if (k >= p.n) return p.enc.join(ZW);
@@ -518,8 +580,9 @@ body.gone .scroll { overflow: hidden; }
     }, done);
   }
 
+  // hex → bits, every title
   function toBits(done) {
-    titles.forEach(function (btn) { btn.classList.add('bits'); });
+    titles.forEach(function (btn) { btn.classList.remove('decoded'); });
     sweep({
       stagger: 160, base: 300, per: 48,
       plan: function (btn) {
@@ -534,6 +597,7 @@ body.gone .scroll { overflow: hidden; }
     }, done);
   }
 
+  // bits → nothing
   function fadeBits(done) {
     if (calm() || !list.animate) {
       if (!list.animate) { done(); return; }
@@ -543,6 +607,7 @@ body.gone .scroll { overflow: hidden; }
     // Every bit becomes its own element with its own moment to go.
     titles.forEach(function (btn) {
       var frag = document.createDocumentFragment();
+      stop(btn);
       bytesOf(btn.dataset.word).forEach(function (b) {
         bin(b).split('').forEach(function (digit) {
           var s = document.createElement('span');
@@ -563,17 +628,18 @@ body.gone .scroll { overflow: hidden; }
     setTimeout(done, FADE_SPREAD + FADE_EACH + 200);
   }
 
+  // nothing → words
   function restoreWords(done) {
-    body.classList.remove('fading', 'gone', 'descent');
+    body.classList.remove('fading', 'gone');
     titles.forEach(function (btn) {
-      btn.classList.remove('code', 'bits');
+      btn.classList.remove('code', 'decoded');
       btn.removeAttribute('aria-label');
       btn.textContent = ' ';                          // keeps its line while it waits its turn
     });
     sweep({
       stagger: 120, base: 320, per: 34,
       plan: function (btn) {
-        var chars = Array.from(btn.dataset.word);
+        var chars = charsOf(btn);
         return { n: chars.length, chars: chars };
       },
       render: function (p, k, seed) {
@@ -584,44 +650,37 @@ body.gone .scroll { overflow: hidden; }
   }
 
   // ---- 4. The sequence ----------------------------------------------------------
-  // Only clicks on the logo wear it away; clicks anywhere else just do their normal job.
-  // The 17th click on the logo also starts the descent: the words turn to hex, then to bits.
-  // From there any click moves on: the next lets the bits fade, the one after brings a return
-  // button, and return puts everything back.
+  // Only clicks on the logo (or on the place it was) take the page apart, one level at a time:
+  //   clicks 1 to 17 wear the logo away, and the 17th turns the words to hex
+  //   the next turns them to bits, the next lets the bits fade
+  //   then one more click, anywhere on the empty page, brings a return button that puts everything back.
+  // The titles keep their usual job throughout: click one and it reads as its real word and opens,
+  // click it again and it closes and goes back to code.
   var clicks = 0;
-  var phase = 'live';       // live, hex, bits, fading, gone, return, restoring
-  var busy = false;
+  var phase = 'live';       // live, fading, gone, return, restoring
+  var busy = false;         // true while a level change is playing
   var timer = 0;
 
   function swallow(e) { e.stopPropagation(); e.preventDefault(); }
 
-  function descend() {
-    phase = 'hex'; busy = true;
-    following = false;
-    setOpen(null);
-    body.classList.add('descent');
-    scroller.scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' });
+  function deepen(next) {                                  // words → hex, or hex → bits
+    busy = true;
+    closeAll(true);
     setTimeout(function () {
-      toHex(function () {
-        say('The words have turned into hexadecimal.');
+      mode = next;
+      (next === 'hex' ? toHex : toBits)(function () {
+        say(next === 'hex'
+          ? 'The titles are now written in hexadecimal. They still open as usual.'
+          : 'The titles are now written in bits. They still open as usual.');
         setTimeout(function () { busy = false; }, 350);
-        timer = setTimeout(deeper, HEX_HOLD);
       });
-    }, calm() ? 0 : 650);                                  // lets the last of the logo drift off first
-  }
-
-  function deeper() {
-    if (phase !== 'hex' || busy) return;
-    clearTimeout(timer);
-    phase = 'bits'; busy = true;
-    toBits(function () {
-      say('The words have turned into bits. One more click and they fade away.');
-      setTimeout(function () { busy = false; }, 500);
-    });
+    }, next === 'hex' && !calm() ? 650 : 0);               // lets the last of the logo drift off first
   }
 
   function dissolve() {
     phase = 'fading'; busy = true;
+    following = false;
+    setOpen(null, true);
     fadeBits(function () {
       phase = 'gone';
       body.classList.add('gone');
@@ -660,6 +719,7 @@ body.gone .scroll { overflow: hidden; }
     list.inert = false;
     brand.inert = false;
     clicks = 0;
+    mode = 'words';
     logo.wearTo(0);
     restoreWords(function () {
       say('The page is back.');
@@ -670,21 +730,24 @@ body.gone .scroll { overflow: hidden; }
 
   document.addEventListener('click', function (e) {
     if (returnBtn.contains(e.target)) return;              // the return button answers for itself
-    if (phase === 'live') {
-      if (!brand.contains(e.target)) return;               // nothing but the logo wears the logo
+    if (phase === 'gone') { swallow(e); if (!busy) showReturn(); return; }
+    if (phase === 'return') { swallow(e); nudge(); return; }
+    if (phase !== 'live' || busy) { swallow(e); return; }  // a change is playing: wait for it
+    if (!brand.contains(e.target)) return;                 // everything but the logo keeps its usual job
+
+    if (mode === 'words') {
       clicks++;
       logo.wearTo(Math.min(1, clicks / WEAR_CLICKS) * 1.02);
       if (clicks < WEAR_CLICKS) return;                    // the logo still does its normal job: back to the list
       swallow(e);
-      descend();
-      return;
+      deepen('hex');
+    } else if (mode === 'hex') {
+      swallow(e);
+      deepen('bits');
+    } else {
+      swallow(e);
+      dissolve();
     }
-    swallow(e);
-    if (busy) return;
-    if (phase === 'hex') deeper();
-    else if (phase === 'bits') dissolve();
-    else if (phase === 'gone') showReturn();
-    else if (phase === 'return') nudge();
   }, true);
 
   returnBtn.addEventListener('click', function (e) {
