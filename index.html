@@ -35,9 +35,9 @@
   --title: 1.5rem;           /* size of the titles; the text under them is 1rem */
   --row: var(--title);       /* height of one title line */
   --vh: 1vh;
-  /* The room between the titles: generous on a tall screen, tighter on a short one,
-     worked out so that all of them stay in view. */
-  --gap: clamp(0.2rem, (84 * var(--vh) - var(--top) - var(--rows) * var(--row)) / (var(--rows) - 1), 0.9rem);
+  /* The room between the titles: close, like the lines of one text, and closer still on a short
+     screen, worked out so that all of them stay in view. */
+  --gap: clamp(0.2rem, (84 * var(--vh) - var(--top) - var(--rows) * var(--row)) / (var(--rows) - 1), 0.45rem);
 }
 @supports (height: 1dvh) { :root { --vh: 1dvh; } }
 /* Quick taps must never zoom the page (the logo gets tapped many times in a row). Pinch zoom still works. */
@@ -103,8 +103,12 @@ body.has-open { background: var(--bg-open); }
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: rgba(28, 19, 12, 0.3) transparent;
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 86%, transparent);
-          mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 86%, transparent);
+  /* The words fade in from the top edge, then grow a little lighter line by line on the way down:
+     full strength at the first title, about three quarters at the last, and out to nothing at the bottom edge. */
+  --fade-from: calc(var(--top) + var(--row) / 2);
+  --fade-to: min(calc(var(--top) + (var(--rows) - 1) * (var(--row) + var(--gap)) + var(--row) / 2), 88%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 var(--fade-from), rgba(0, 0, 0, 0.75) var(--fade-to), transparent);
+          mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 var(--fade-from), rgba(0, 0, 0, 0.75) var(--fade-to), transparent);
 }
 .list {
   display: flex; flex-direction: column; gap: var(--gap);
@@ -182,7 +186,7 @@ body.gone .scroll { overflow: hidden; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @media (pointer: coarse) {
-  :root { --row: max(44px, var(--title)); }  /* on touch screens every title is at least a fingertip tall */
+  :root { --row: max(44px, var(--title)); --gap: 0.2rem; }  /* on touch screens every title is at least a fingertip tall, so less is needed between */
   .return { min-height: 44px; padding-top: 0; padding-bottom: 0; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }

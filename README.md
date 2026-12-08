@@ -39,7 +39,9 @@ The typeface is Bebas Neue. It has one weight and capitals only, so everything r
 
 The colours come from a dried-flower photo: camel `--bg` at rest, sand `--bg-open` when an item is open, seed brown `--ink` for text, and a very dark grey `--return` for the return button. They are at the top of the `<style>` block.
 
-The room between the titles is `--gap`. It is worked out from the height of the screen so that all the titles stay in view: up to 0.9rem on a tall screen, less on a short one.
+The titles sit close, like the lines of one text. `--gap` is the room between them: 0.45rem at most, less on a short screen so that all the titles stay in view, and 0.2rem on touch screens, where every title is already a fingertip tall.
+
+Going down the list each title is a little lighter than the one above: full strength at the first, about three quarters at the last, and anything lower fades out towards the bottom edge. That is the mask on `.scroll`; the `0.75` in it sets how light the last title gets.
 
 The tea stain is the `.stain` rule. The ring sits low on the page, beside the last two titles: its left side runs through the end of ABOUT and of CONTACT, and the rest lies in the open space below and to the right. `--stain-x` says how far into the words its left side reaches, `--stain-y` is the height of its centre (midway between the last two titles), `--stain-w` its size (it shrinks on a short screen so the ring is never cut off) and `opacity` its strength (0.5: its band is broad, so it stays light enough to read through). It is laid on with `mix-blend-mode: multiply`, so it darkens whatever colour the page is and the words stay readable on top of it. To swap the picture, replace `stain.webp` with another ring on a transparent (or pure white) background; a ring that sits differently inside its picture will need the three numbers in `left`, `top` and `--stain-w` adjusted.
 
