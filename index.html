@@ -190,6 +190,7 @@ body.gone .scroll { overflow: hidden; }
 
   // ---- Settings ----------------------------------------------------------------
   var WEAR_CLICKS = 17;     // clicks on the logo it takes to wear it away; the last one turns the words to hex
+  var QUIET = 600;          // ms of pause that makes a click a new press, not the tail of a burst of quick ones
   var FADE_SPREAD = 3200;   // ms over which the bits begin to go, one by one
   var FADE_EACH = 1500;     // ms each bit takes to fade
   var RETURN_WAIT = 8000;   // ms of empty page before the return button shows by itself (a click shows it at once)
@@ -656,7 +657,18 @@ body.gone .scroll { overflow: hidden; }
   //   then one more click, anywhere on the empty page, brings a return button that puts everything back.
   // The titles keep their usual job throughout: click one and it reads as its real word and opens,
   // click it again and it closes and goes back to code.
+  // Each level after the logo is gone needs a press of its own: quick clicks that simply carry on
+  // from the burst before do not count, so the page never skips a level by itself.
   var clicks = 0;
+  var lastPress = 0;
+
+  function newPress() {                                    // true when this click follows a pause
+    var now = performance.now();
+    var isNew = now - lastPress >= QUIET;
+    lastPress = now;
+    return isNew;
+  }
+
   var phase = 'live';       // live, fading, gone, return, restoring
   var busy = false;         // true while a level change is playing
   var timer = 0;
@@ -730,10 +742,12 @@ body.gone .scroll { overflow: hidden; }
 
   document.addEventListener('click', function (e) {
     if (returnBtn.contains(e.target)) return;              // the return button answers for itself
-    if (phase === 'gone') { swallow(e); if (!busy) showReturn(); return; }
+    var onLogo = brand.contains(e.target);
+    var pressed = (onLogo || phase !== 'live') && newPress();   // title and background clicks on the live page are not presses
+    if (phase === 'gone') { swallow(e); if (!busy && pressed) showReturn(); return; }
     if (phase === 'return') { swallow(e); nudge(); return; }
     if (phase !== 'live' || busy) { swallow(e); return; }  // a change is playing: wait for it
-    if (!brand.contains(e.target)) return;                 // everything but the logo keeps its usual job
+    if (!onLogo) return;                                   // everything but the logo keeps its usual job
 
     if (mode === 'words') {
       clicks++;
@@ -743,10 +757,10 @@ body.gone .scroll { overflow: hidden; }
       deepen('hex');
     } else if (mode === 'hex') {
       swallow(e);
-      deepen('bits');
+      if (pressed) deepen('bits');
     } else {
       swallow(e);
-      dissolve();
+      if (pressed) dissolve();
     }
   }, true);
 
