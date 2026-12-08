@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NTSKV</title>
+<meta name="description" content="NTSKV">
+<meta name="theme-color" content="#777777">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;700&display=swap">
+<style>
+:root {
+  --bg: #777777;        /* page grey */
+  --bg-open: #999999;   /* lighter grey while an item is open */
+  --ink: #111111;
+  --ink-dim: rgba(17, 17, 17, 0.6);
+  --ink-hover-dim: rgba(17, 17, 17, 0.75);
+  --gutter: 0.75em;
+}
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Schibsted Grotesk', 'Helvetica Neue', Helvetica, Arial, 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+  font-size: clamp(24px, 20px + 1vw, 40px);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.45s ease;
+}
+body.has-open { background: var(--bg-open); }
+
+.site { position: relative; height: 100vh; height: 100dvh; overflow: hidden; }
+
+.brand-wrap { position: absolute; top: 0; right: 0; z-index: 2; margin: 0; font: inherit; }
+.brand, .title {
+  -webkit-appearance: none; appearance: none;
+  background: none; border: 0; margin: 0; padding: 0;
+  font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer;
+}
+.brand { display: block; padding: var(--gutter); }
+.brand img { display: block; height: 1.6em; width: auto; }
+
+.scroll {
+  height: 100%;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(17, 17, 17, 0.3) transparent;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 56%, transparent);
+          mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 56%, transparent);
+}
+.list {
+  display: flex; flex-direction: column;
+  box-sizing: border-box; min-height: 100%;
+  padding: max(22vh, 5.4em) var(--gutter) 44vh;
+}
+
+.entry h2 { margin: 0; font: inherit; }
+.title { display: block; width: 100%; text-align: left; font-weight: 700; transition: color 0.2s ease; }
+.title:focus-visible, .brand:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+.panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.35s ease; }
+.panel > div {
+  min-height: 0; overflow: hidden;
+  opacity: 0; visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0s linear 0.35s;
+}
+.panel p { margin: 0; padding: 0.4em 0 0.7em; max-width: 50ch; }
+.entry.on .panel { grid-template-rows: 1fr; }
+.entry.on .panel > div { opacity: 1; visibility: visible; transition-delay: 0s; }
+
+body.has-open .entry:not(.on) .title { color: var(--ink-dim); }
+body.has-open .entry:not(.on) .title:hover { color: var(--ink); }
+@media (hover: hover) and (pointer: fine) {
+  body:not(.has-open) .list:has(.title:hover) .title:not(:hover) { color: var(--ink-hover-dim); }
+}
+@media (pointer: coarse) { .title { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="site">
+  <h1 class="brand-wrap">
+    <button type="button" class="brand" aria-label="NTSKV, back to the list">
+      <img src="ntskv.svg" alt="" width="584" height="381">
+    </button>
+  </h1>
+
+  <main class="scroll">
+    <div class="list">
+
+      <section class="entry">
+        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p1">Hello</button></h2>
+        <div class="panel" id="p1"><div><p>[Your opening lines go here. Say what NTSKV is in a sentence or two, the way you would say it to someone you just met.]</p></div></div>
+      </section>
+
+      <section class="entry">
+        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p2">What NTSKV is</button></h2>
+        <div class="panel" id="p2"><div><p>[The longer answer goes here. What NTSKV does, who it is for and why it exists. Three or four sentences sit comfortably at this size, and the page grows to fit whatever you write.]</p></div></div>
+      </section>
+
+      <section class="entry">
+        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p3">What we make</button></h2>
+        <div class="panel" id="p3"><div><p>[Name the work here, one line for each thing.]</p></div></div>
+      </section>
+
+      <section class="entry">
+        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p4">How we work</button></h2>
+        <div class="panel" id="p4"><div><p>[Describe how a project runs, from the first message to the last delivery, in plain steps.]</p></div></div>
+      </section>
+
+      <section class="entry">
+        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p5">What we believe</button></h2>
+        <div class="panel" id="p5"><div><p>[One conviction, stated plainly, and the reason behind it.]</p></div></div>
+      </section>
+
+      <section class="entry">
+        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p6">Who it is for</button></h2>
+        <div class="panel" id="p6"><div><p>[Describe the person you most want to hear from.]</p></div></div>
+      </section>
+
+      <section class="entry">
+        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p7">Where we are</button></h2>
+        <div class="panel" id="p7"><div><p>[City, time zone, and whether people can visit.]</p></div></div>
+      </section>
+
+      <section class="entry">
+        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p8">Get in touch</button></h2>
+        <div class="panel" id="p8"><div><p>[Email address, links, and who answers.]</p></div></div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<script>
+(function () {
+  var body = document.body;
+  var scroller = document.querySelector('.scroll');
+  var list = document.querySelector('.list');
+  var entries = Array.prototype.slice.call(document.querySelectorAll('.entry'));
+  var brand = document.querySelector('.brand');
+  var open = null;
+  var following = false;
+  var raf = 0;
+
+  function calm() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  function setOpen(entry) {
+    open = entry;
+    entries.forEach(function (e) {
+      var on = e === entry;
+      e.classList.toggle('on', on);
+      e.querySelector('.title').setAttribute('aria-expanded', on ? 'true' : 'false');
+    });
+    body.classList.toggle('has-open', !!entry);
+  }
+
+  // Keep the opened item at the same height on screen as the first item of the list,
+  // following it while the panels above and below animate open and shut.
+  function follow(entry) {
+    cancelAnimationFrame(raf);
+    var reduce = calm();
+    var t0 = performance.now();
+    var last = t0;
+    following = true;
+    function step(now) {
+      if (!following) return;
+      var want = scroller.getBoundingClientRect().top + parseFloat(getComputedStyle(list).paddingTop);
+      var max = scroller.scrollHeight - scroller.clientHeight;
+      var goal = Math.max(0, Math.min(max, scroller.scrollTop + entry.getBoundingClientRect().top - want));
+      var over = now - t0 > (reduce ? 150 : 900);
+      var k = reduce || over ? 1 : 1 - Math.exp(-(now - last) / 110);
+      last = now;
+      scroller.scrollTop += (goal - scroller.scrollTop) * k;
+      if (over) following = false;
+      else raf = requestAnimationFrame(step);
+    }
+    raf = requestAnimationFrame(step);
+  }
+
+  function closeAll() {
+    following = false;
+    setOpen(null);
+    scroller.scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' });
+  }
+
+  entries.forEach(function (entry) {
+    entry.querySelector('.title').addEventListener('click', function () {
+      if (open === entry) {
+        following = false;
+        setOpen(null);
+      } else {
+        setOpen(entry);
+        follow(entry);
+      }
+    });
+  });
+
+  brand.addEventListener('click', closeAll);
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && open) {
+      var btn = open.querySelector('.title');
+      closeAll();
+      btn.focus({ preventScroll: true });
+    }
+  });
+
+  // Let the visitor take over scrolling at any moment.
+  ['wheel', 'touchmove'].forEach(function (type) {
+    scroller.addEventListener(type, function () { following = false; }, { passive: true });
+  });
+})();
+</script>
+</body>
+</html>
