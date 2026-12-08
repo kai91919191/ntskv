@@ -2,6 +2,8 @@
 
 The NTSKV website: one page with a list of titles. Clicking a title opens its text and lightens the background.
 
+Below "Hello", the titles show their own backbone: the bytes of each word, first in hex, then in binary. Opening one decodes it back into the word.
+
 Live at https://kai91919191.github.io/ntskv/
 
 ## Files
@@ -13,5 +15,7 @@ Live at https://kai91919191.github.io/ntskv/
 ## Editing the text
 
 Each item in `index.html` is a `<section class="entry">`. Change the title inside the `<button>` and the text inside the `<p>`. To add an item, copy a whole section and give its panel a new `id` (and match it in `aria-controls`).
+
+Write every title as plain words. `data-code="hex"` or `data-code="bin"` on a title's button makes the page show it encoded; remove the attribute to show the word. The hex and binary are worked out from the title when the page loads, so they always match it.
 
 The colours come from a dried-flower photo: camel `--bg` at rest, sand `--bg-open` when an item is open, seed brown `--ink` for text. They are at the top of the `<style>` block.

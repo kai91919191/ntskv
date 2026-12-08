@@ -64,6 +64,13 @@ body.has-open { background: var(--bg-open); }
 .title { display: block; width: 100%; text-align: left; font-weight: 700; transition: color 0.2s ease; }
 .title:focus-visible, .brand:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 
+/* Encoded titles: hex first, then binary. tnum keeps every digit the same width so the binary sits in a grid. */
+/* Lines only break between whole bytes (the script puts an invisible break point after each one). */
+.title.code { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.title.code.bin { letter-spacing: 0.01em; }
+.title.code.bin:not(.decoded) { padding: 0.18em 0; }
+.title.code.decoded { overflow-wrap: normal; letter-spacing: inherit; }
+
 .panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.35s ease; }
 .panel > div {
   min-height: 0; overflow: hidden;
@@ -100,37 +107,37 @@ body.has-open .entry:not(.on) .title:hover { color: var(--ink); }
       </section>
 
       <section class="entry">
-        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p2">What NTSKV is</button></h2>
+        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p2" data-code="hex">What NTSKV is</button></h2>
         <div class="panel" id="p2"><div><p>[The longer answer goes here. What NTSKV does, who it is for and why it exists. Three or four sentences sit comfortably at this size, and the page grows to fit whatever you write.]</p></div></div>
       </section>
 
       <section class="entry">
-        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p3">What we make</button></h2>
+        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p3" data-code="hex">What we make</button></h2>
         <div class="panel" id="p3"><div><p>[Name the work here, one line for each thing.]</p></div></div>
       </section>
 
       <section class="entry">
-        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p4">How we work</button></h2>
+        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p4" data-code="hex">How we work</button></h2>
         <div class="panel" id="p4"><div><p>[Describe how a project runs, from the first message to the last delivery, in plain steps.]</p></div></div>
       </section>
 
       <section class="entry">
-        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p5">What we believe</button></h2>
+        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p5" data-code="bin">What we believe</button></h2>
         <div class="panel" id="p5"><div><p>[One conviction, stated plainly, and the reason behind it.]</p></div></div>
       </section>
 
       <section class="entry">
-        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p6">Who it is for</button></h2>
+        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p6" data-code="bin">Who it is for</button></h2>
         <div class="panel" id="p6"><div><p>[Describe the person you most want to hear from.]</p></div></div>
       </section>
 
       <section class="entry">
-        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p7">Where we are</button></h2>
+        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p7" data-code="bin">Where we are</button></h2>
         <div class="panel" id="p7"><div><p>[City, time zone, and whether people can visit.]</p></div></div>
       </section>
 
       <section class="entry">
-        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p8">Get in touch</button></h2>
+        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p8" data-code="bin">Get in touch</button></h2>
         <div class="panel" id="p8"><div><p>[Email address, links, and who answers.]</p></div></div>
       </section>
 
@@ -153,12 +160,63 @@ body.has-open .entry:not(.on) .title:hover { color: var(--ink); }
     return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }
 
+  // ---- The backbone of each word -------------------------------------------
+  // A title marked data-code="hex" or "bin" is shown as the bytes of its own text
+  // (UTF-8, so Japanese works too). Opening it decodes it back into the word.
+  var encoder = new TextEncoder();
+  function encode(word, kind) {
+    var bytes = [];
+    encoder.encode(word).forEach(function (b) {
+      bytes.push(kind === 'bin' ? ('0000000' + b.toString(2)).slice(-8) : ('0' + b.toString(16)).slice(-2));
+    });
+    return bytes.join('\u200B'); // zero-width space: a line may break here, between bytes, and nowhere else
+  }
+  var coded = Array.prototype.slice.call(document.querySelectorAll('.title[data-code]'));
+  coded.forEach(function (btn) {
+    var word = btn.textContent.trim();
+    btn.dataset.word = word;
+    btn.dataset.encoded = encode(word, btn.dataset.code);
+    btn.setAttribute('aria-label', word);
+    btn.classList.add('code', btn.dataset.code);
+    btn.textContent = btn.dataset.encoded;
+  });
+
+  function showCode(btn) {
+    cancelAnimationFrame(btn._raf);
+    btn.classList.remove('decoded');
+    btn.textContent = btn.dataset.encoded;
+  }
+  function showWord(btn) {
+    var word = btn.dataset.word;
+    var digits = btn.dataset.code === 'bin' ? '01' : '0123456789abcdef';
+    btn.classList.add('decoded');
+    cancelAnimationFrame(btn._raf);
+    if (calm()) { btn.textContent = word; return; }
+    var t0 = performance.now(), dur = 520;
+    function frame(now) {
+      var p = Math.min(1, (now - t0) / dur);
+      var k = Math.floor(p * word.length);
+      var text = word.slice(0, k);
+      for (var i = k; i < word.length; i++) {
+        text += word[i] === ' ' ? ' ' : digits[Math.floor(Math.random() * digits.length)];
+      }
+      btn.textContent = text;
+      if (p < 1) btn._raf = requestAnimationFrame(frame);
+    }
+    btn._raf = requestAnimationFrame(frame);
+  }
+
   function setOpen(entry) {
     open = entry;
     entries.forEach(function (e) {
       var on = e === entry;
+      var btn = e.querySelector('.title');
       e.classList.toggle('on', on);
-      e.querySelector('.title').setAttribute('aria-expanded', on ? 'true' : 'false');
+      btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+      if (btn.dataset.code) {
+        if (on) showWord(btn);
+        else if (btn.classList.contains('decoded')) showCode(btn);
+      }
     });
     body.classList.toggle('has-open', !!entry);
   }
