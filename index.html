@@ -19,7 +19,9 @@
   --ink-dim: rgba(28, 19, 12, 0.6);
   --ink-hover-dim: rgba(28, 19, 12, 0.75);
   --ochre: #AF8752;     /* butterfly wing: text selection */
+  --return: #1F1F1F;    /* very dark grey: the return button */
   --gutter: 0.75em;
+  --top: max(22vh, 5.4em);   /* where the first line sits */
 }
 html, body { margin: 0; height: 100%; }
 body {
@@ -42,9 +44,13 @@ body.has-open { background: var(--bg-open); }
   -webkit-appearance: none; appearance: none;
   background: none; border: 0; margin: 0; padding: 0;
   font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
-.brand { display: block; padding: var(--gutter); }
+.brand { position: relative; display: block; padding: var(--gutter); }
 .brand img { display: block; height: 1.6em; width: auto; }
+/* The wearing-away logo: a canvas laid over the image, a little larger so dust can drift off it. */
+.brand canvas { position: absolute; top: 0; right: 0; pointer-events: none; }
+.brand.worn img { visibility: hidden; }
 
 .scroll {
   height: 100%;
@@ -57,19 +63,16 @@ body.has-open { background: var(--bg-open); }
 .list {
   display: flex; flex-direction: column;
   box-sizing: border-box; min-height: 100%;
-  padding: max(22vh, 5.4em) var(--gutter) 44vh;
+  padding: var(--top) var(--gutter) 44vh;
 }
 
 .entry h2 { margin: 0; font: inherit; }
-.title { display: block; width: 100%; text-align: left; font-weight: 700; transition: color 0.2s ease; }
+.title {
+  display: block; width: 100%; text-align: left;
+  font-weight: 700; letter-spacing: 0.02em;   /* capitals want a little air */
+  transition: color 0.2s ease;
+}
 .title:focus-visible, .brand:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-
-/* Encoded titles: hex first, then binary. tnum keeps every digit the same width so the binary sits in a grid. */
-/* Lines only break between whole bytes (the script puts an invisible break point after each one). */
-.title.code { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.title.code.bin { letter-spacing: 0.01em; }
-.title.code.bin:not(.decoded) { padding: 0.18em 0; }
-.title.code.decoded { overflow-wrap: normal; letter-spacing: inherit; }
 
 .panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.35s ease; }
 .panel > div {
@@ -84,13 +87,54 @@ body.has-open { background: var(--bg-open); }
 body.has-open .entry:not(.on) .title { color: var(--ink-dim); }
 body.has-open .entry:not(.on) .title:hover { color: var(--ink); }
 @media (hover: hover) and (pointer: fine) {
-  body:not(.has-open) .list:has(.title:hover) .title:not(:hover) { color: var(--ink-hover-dim); }
+  body:not(.has-open):not(.descent) .list:has(.title:hover) .title:not(:hover) { color: var(--ink-hover-dim); }
 }
-/* The wearing-away logo: a canvas laid over the image, a little larger so dust can drift off it. */
-.brand { position: relative; }
-.brand canvas { position: absolute; top: 0; right: 0; pointer-events: none; }
-.brand.worn img { visibility: hidden; }
-@media (pointer: coarse) { .title { min-height: 44px; } }
+
+/* The descent: once the logo is gone, every word is shown as its own bytes.
+   Tabular digits keep the bits in a grid, and lines break only between whole bytes
+   (the script leaves an invisible break point after each one). */
+body.descent { -webkit-user-select: none; user-select: none; }
+body.descent .title, body.descent .brand { cursor: default; }
+.title.code { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; letter-spacing: 0.01em; }
+.title.bits { padding: 0.18em 0; }
+.title .b { transition: opacity 1.5s ease; }
+body.fading .title .b { opacity: 0; }
+body.gone .list { visibility: hidden; }
+body.gone .scroll { overflow: hidden; }
+
+/* The way back: a small button on the first line of the empty page. */
+.return-slot {
+  position: absolute; z-index: 3; left: var(--gutter); top: var(--top);
+  height: 1.3em; display: flex; align-items: center;
+  pointer-events: none;
+}
+.return {
+  -webkit-appearance: none; appearance: none;
+  display: inline-flex; align-items: center; gap: 0.5em;
+  margin: 0; padding: 0.6em 1em 0.6em 0.8em;
+  font: inherit; font-size: max(15px, 0.46em); line-height: 1; letter-spacing: 0.01em;
+  color: var(--return); background: none;
+  border: 1px solid currentColor; border-radius: 999px;
+  cursor: pointer; pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  opacity: 0; transform: translateY(6px);
+  transition: opacity 0.6s ease, transform 0.6s ease, background-color 0.2s ease, color 0.2s ease;
+}
+.return[hidden] { display: none; }
+.return.in { opacity: 1; transform: none; }
+.return svg { display: block; width: 1.15em; height: 1.15em; }
+.return:focus-visible { outline: 2px solid var(--return); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) {
+  .return:hover { background: var(--return); color: var(--bg); }
+}
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (pointer: coarse) {
+  .title { min-height: 44px; }
+  .return-slot { height: 44px; }             /* same height as a title row, so the button sits on its line */
+  .return { min-height: 44px; padding-top: 0; padding-bottom: 0; }
+}
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
 </style>
 </head>
@@ -106,121 +150,81 @@ body.has-open .entry:not(.on) .title:hover { color: var(--ink); }
     <div class="list">
 
       <section class="entry">
-        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p1">Hello</button></h2>
-        <div class="panel" id="p1"><div><p>[Your opening lines go here. Say what NTSKV is in a sentence or two, the way you would say it to someone you just met.]</p></div></div>
+        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p1">ABOUT</button></h2>
+        <div class="panel" id="p1"><div><p>[Say what NTSKV is and who is behind it, in two or three sentences.]</p></div></div>
       </section>
 
       <section class="entry">
-        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p2" data-code="hex">What NTSKV is</button></h2>
-        <div class="panel" id="p2"><div><p>[The longer answer goes here. What NTSKV does, who it is for and why it exists. Three or four sentences sit comfortably at this size, and the page grows to fit whatever you write.]</p></div></div>
+        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p2">SERVICE</button></h2>
+        <div class="panel" id="p2"><div><p>[Name what you offer, one line for each thing.]</p></div></div>
       </section>
 
       <section class="entry">
-        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p3" data-code="hex">What we make</button></h2>
-        <div class="panel" id="p3"><div><p>[Name the work here, one line for each thing.]</p></div></div>
+        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p3">PRINCIPLES</button></h2>
+        <div class="panel" id="p3"><div><p>[The convictions you work by, stated plainly, and the reason behind each.]</p></div></div>
       </section>
 
       <section class="entry">
-        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p4" data-code="hex">How we work</button></h2>
-        <div class="panel" id="p4"><div><p>[Describe how a project runs, from the first message to the last delivery, in plain steps.]</p></div></div>
-      </section>
-
-      <section class="entry">
-        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p5" data-code="bin">What we believe</button></h2>
-        <div class="panel" id="p5"><div><p>[One conviction, stated plainly, and the reason behind it.]</p></div></div>
-      </section>
-
-      <section class="entry">
-        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p6" data-code="bin">Who it is for</button></h2>
-        <div class="panel" id="p6"><div><p>[Describe the person you most want to hear from.]</p></div></div>
-      </section>
-
-      <section class="entry">
-        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p7" data-code="bin">Where we are</button></h2>
-        <div class="panel" id="p7"><div><p>[City, time zone, and whether people can visit.]</p></div></div>
-      </section>
-
-      <section class="entry">
-        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p8" data-code="bin">Get in touch</button></h2>
-        <div class="panel" id="p8"><div><p>[Email address, links, and who answers.]</p></div></div>
+        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p4">CONTACT</button></h2>
+        <div class="panel" id="p4"><div><p>[Email address, links, and who answers.]</p></div></div>
       </section>
 
     </div>
   </main>
+
+  <div class="return-slot">
+    <button type="button" class="return" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+      <span>return</span>
+    </button>
+  </div>
+
+  <p class="sr-only" id="status" role="status" aria-live="polite"></p>
 </div>
 
 <script>
 (function () {
+  'use strict';
+
+  // ---- Settings ----------------------------------------------------------------
+  var WEAR_CLICKS = 17;     // clicks it takes to wear the logo away; the last one starts the descent
+  var HEX_HOLD = 2000;      // ms the words rest as hex before turning to bits (a click skips the wait)
+  var FADE_SPREAD = 3200;   // ms over which the bits begin to go, one by one
+  var FADE_EACH = 1500;     // ms each bit takes to fade
+  var RETURN_WAIT = 8000;   // ms of empty page before the return button shows by itself (a click shows it at once)
+
   var body = document.body;
   var scroller = document.querySelector('.scroll');
   var list = document.querySelector('.list');
   var entries = Array.prototype.slice.call(document.querySelectorAll('.entry'));
+  var titles = entries.map(function (entry) { return entry.querySelector('.title'); });
   var brand = document.querySelector('.brand');
-  var open = null;
-  var following = false;
-  var raf = 0;
+  var returnBtn = document.querySelector('.return');
+  var statusEl = document.getElementById('status');
 
   function calm() {
     return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }
+  function say(text) { statusEl.textContent = text; }
 
-  // ---- The backbone of each word -------------------------------------------
-  // A title marked data-code="hex" or "bin" is shown as the bytes of its own text
-  // (UTF-8, so Japanese works too). Opening it decodes it back into the word.
-  var encoder = new TextEncoder();
-  function encode(word, kind) {
-    var bytes = [];
-    encoder.encode(word).forEach(function (b) {
-      bytes.push(kind === 'bin' ? ('0000000' + b.toString(2)).slice(-8) : ('0' + b.toString(16)).slice(-2));
-    });
-    return bytes.join('\u200B'); // zero-width space: a line may break here, between bytes, and nowhere else
-  }
-  var coded = Array.prototype.slice.call(document.querySelectorAll('.title[data-code]'));
-  coded.forEach(function (btn) {
-    var word = btn.textContent.trim();
-    btn.dataset.word = word;
-    btn.dataset.encoded = encode(word, btn.dataset.code);
-    btn.setAttribute('aria-label', word);
-    btn.classList.add('code', btn.dataset.code);
-    btn.textContent = btn.dataset.encoded;
-  });
+  // Focus is only moved for visitors who are driving with the keyboard, so nobody else sees focus rings.
+  var keyboard = false;
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Tab' || e.key === 'Enter' || e.key === ' ') keyboard = true;
+  }, true);
+  document.addEventListener('pointerdown', function () { keyboard = false; }, true);
 
-  function showCode(btn) {
-    cancelAnimationFrame(btn._raf);
-    btn.classList.remove('decoded');
-    btn.textContent = btn.dataset.encoded;
-  }
-  function showWord(btn) {
-    var word = btn.dataset.word;
-    var digits = btn.dataset.code === 'bin' ? '01' : '0123456789abcdef';
-    btn.classList.add('decoded');
-    cancelAnimationFrame(btn._raf);
-    if (calm()) { btn.textContent = word; return; }
-    var t0 = performance.now(), dur = 520;
-    function frame(now) {
-      var p = Math.min(1, (now - t0) / dur);
-      var k = Math.floor(p * word.length);
-      var text = word.slice(0, k);
-      for (var i = k; i < word.length; i++) {
-        text += word[i] === ' ' ? ' ' : digits[Math.floor(Math.random() * digits.length)];
-      }
-      btn.textContent = text;
-      if (p < 1) btn._raf = requestAnimationFrame(frame);
-    }
-    btn._raf = requestAnimationFrame(frame);
-  }
+  // ---- 1. The list: open and close ---------------------------------------------
+  var open = null;
+  var following = false;
+  var followRaf = 0;
 
   function setOpen(entry) {
     open = entry;
     entries.forEach(function (e) {
       var on = e === entry;
-      var btn = e.querySelector('.title');
       e.classList.toggle('on', on);
-      btn.setAttribute('aria-expanded', on ? 'true' : 'false');
-      if (btn.dataset.code) {
-        if (on) showWord(btn);
-        else if (btn.classList.contains('decoded')) showCode(btn);
-      }
+      e.querySelector('.title').setAttribute('aria-expanded', on ? 'true' : 'false');
     });
     body.classList.toggle('has-open', !!entry);
   }
@@ -228,7 +232,7 @@ body.has-open .entry:not(.on) .title:hover { color: var(--ink); }
   // Keep the opened item at the same height on screen as the first item of the list,
   // following it while the panels above and below animate open and shut.
   function follow(entry) {
-    cancelAnimationFrame(raf);
+    cancelAnimationFrame(followRaf);
     var reduce = calm();
     var t0 = performance.now();
     var last = t0;
@@ -243,9 +247,9 @@ body.has-open .entry:not(.on) .title:hover { color: var(--ink); }
       last = now;
       scroller.scrollTop += (goal - scroller.scrollTop) * k;
       if (over) following = false;
-      else raf = requestAnimationFrame(step);
+      else followRaf = requestAnimationFrame(step);
     }
-    raf = requestAnimationFrame(step);
+    followRaf = requestAnimationFrame(step);
   }
 
   function closeAll() {
@@ -269,7 +273,7 @@ body.has-open .entry:not(.on) .title:hover { color: var(--ink); }
   brand.addEventListener('click', closeAll);
 
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && open) {
+    if (e.key === 'Escape' && open && phase === 'live') {
       var btn = open.querySelector('.title');
       closeAll();
       btn.focus({ preventScroll: true });
@@ -280,168 +284,411 @@ body.has-open .entry:not(.on) .title:hover { color: var(--ink); }
   ['wheel', 'touchmove'].forEach(function (type) {
     scroller.addEventListener(type, function () { following = false; }, { passive: true });
   });
-})();
-</script>
-<script>
-// ---- The logo wears away -----------------------------------------------------
-// Every click or tap anywhere on the page rubs a little more of the NTSKV logo off,
-// right side first, shedding dust that drifts away. About 17 clicks and it is gone.
-// It comes back when the page is reloaded.
-(function () {
-  var STEP = 0.06;          // share of the ink removed per click
-  var EXTRA_LEFT = 56;      // CSS px of room around the logo for the dust
-  var EXTRA_BOTTOM = 40;
-  var brand = document.querySelector('.brand');
-  var img = brand.querySelector('img');
-  var cvs = document.createElement('canvas');
-  cvs.setAttribute('aria-hidden', 'true');
-  var ctx = cvs.getContext('2d');
-  var off = document.createElement('canvas');
-  var offCtx = off.getContext('2d');
 
-  var E = 0, target = 0;           // how worn the logo is now, and where it is heading (0 = new, 1 = gone)
-  var W = 0, H = 0, lx = 0, ly = 0, dpr = 1;
-  var A, D, order, ptr = 0, data, frame;
-  var ink = '#1C130C';
-  var P = [], MAXP = 900;          // dust particles
-  var running = false, last = 0, ready = false;
+  // ---- 2. The logo: wears away, right side first, and grows back -----------------
+  var logo = (function () {
+    var EXTRA_LEFT = 56;      // CSS px of room around the logo for the dust
+    var EXTRA_BOTTOM = 40;
+    var img = brand.querySelector('img');
+    var cvs = document.createElement('canvas');
+    cvs.setAttribute('aria-hidden', 'true');
+    var ctx = cvs.getContext('2d');
+    var off = document.createElement('canvas');
+    var offCtx = off.getContext('2d');
 
-  function calm() { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
+    var E = 0, target = 0;           // how worn the logo is now, and where it is heading (0 = new, 1 = gone)
+    var W = 0, H = 0, lx = 0, ly = 0, dpr = 1;
+    var A, D, order, ptr = 0, data, frame;
+    var ink = '#1C130C';
+    var P = [], MAXP = 900;          // dust particles
+    var running = false, last = 0, ready = false;
 
-  function hash(x, y) {
-    var h = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263);
-    h = Math.imul(h ^ (h >>> 13), 1274126177);
-    return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
-  }
-  function noise(x, y) {
-    var xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
-    var u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
-    var a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
-    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
-  }
-
-  function build() {
-    if (!img.naturalWidth || !img.offsetWidth) return;
-    dpr = Math.min(window.devicePixelRatio || 1, 3);
-    var cssW = brand.clientWidth + EXTRA_LEFT, cssH = brand.clientHeight + EXTRA_BOTTOM;
-    cvs.style.width = cssW + 'px';
-    cvs.style.height = cssH + 'px';
-    cvs.width = Math.round(cssW * dpr);
-    cvs.height = Math.round(cssH * dpr);
-    W = Math.max(1, Math.round(img.offsetWidth * dpr));
-    H = Math.max(1, Math.round(img.offsetHeight * dpr));
-    lx = Math.round((img.offsetLeft + EXTRA_LEFT) * dpr);
-    ly = Math.round(img.offsetTop * dpr);
-    off.width = W; off.height = H;
-    offCtx.clearRect(0, 0, W, H);
-    offCtx.drawImage(img, 0, 0, W, H);
-    frame = offCtx.getImageData(0, 0, W, H);   // throws if the image cannot be read; caught below
-    data = frame.data;
-    var n = W * H;
-    A = new Float32Array(n);
-    D = new Float32Array(n);
-    var inked = [];
-    for (var i = 0; i < n; i++) {
-      var a = data[i * 4 + 3] / 255;
-      A[i] = a;
-      if (a < 0.02) continue;
-      var x = i % W, y = (i / W) | 0, u = x / H, v = y / H;
-      // Blotchy noise so it erodes in clusters, plus the right side wearing first,
-      // and faint parts of the ink (already worn) going before solid ones.
-      var raw = 0.32 * noise(u * 7, v * 7) + 0.2 * noise(u * 23, v * 23) + 0.1 * hash(x + 7, y + 3)
-              + 0.38 * (1 - x / W);
-      D[i] = raw * (0.7 + 0.3 * a);
-      inked.push(i);
+    function hash(x, y) {
+      var h = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263);
+      h = Math.imul(h ^ (h >>> 13), 1274126177);
+      return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
     }
-    // Re-rank so every click removes the same share of ink.
-    inked.sort(function (p, q) { return D[p] - D[q]; });
-    order = new Uint32Array(inked);
-    for (var k = 0; k < order.length; k++) D[order[k]] = (k + 1) / order.length;
-    ptr = 0;
-    while (ptr < order.length && D[order[ptr]] <= E) ptr++;
-    var c = getComputedStyle(document.body).getPropertyValue('--ink').trim();
-    if (c) ink = c;
-    if (!cvs.parentNode) brand.appendChild(cvs);
-    brand.classList.add('worn');
-    ready = true;
-    draw();
-  }
-
-  function draw() {
-    var fade = 1 - 0.45 * Math.min(1, E);
-    for (var i = 0, n = A.length; i < n; i++) {
-      var a = A[i];
-      if (a < 0.02) continue;
-      var keep = (D[i] - E) / 0.03;
-      keep = keep < 0 ? 0 : keep > 1 ? 1 : keep;
-      data[i * 4 + 3] = a * keep * fade * 255;
+    function noise(x, y) {
+      var xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+      var u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+      var a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
+      return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
     }
-    offCtx.putImageData(frame, 0, 0);
-    ctx.clearRect(0, 0, cvs.width, cvs.height);
-    ctx.drawImage(off, lx, ly);
-    if (P.length) {
-      ctx.fillStyle = ink;
-      for (var j = 0; j < P.length; j++) {
-        var p = P[j], t = p.age / p.life;
-        ctx.globalAlpha = 0.85 * (1 - t) * (1 - t);
-        ctx.fillRect(p.x, p.y, p.s, p.s);
+    // Pixels are ranked by when they wear off, so the ones already gone at level E are the first E share.
+    function sync() { ptr = Math.max(0, Math.min(order.length, Math.floor(E * order.length))); }
+
+    function build() {
+      if (!img.naturalWidth || !img.offsetWidth) return;
+      dpr = Math.min(window.devicePixelRatio || 1, 3);
+      var cssW = brand.clientWidth + EXTRA_LEFT, cssH = brand.clientHeight + EXTRA_BOTTOM;
+      cvs.style.width = cssW + 'px';
+      cvs.style.height = cssH + 'px';
+      cvs.width = Math.round(cssW * dpr);
+      cvs.height = Math.round(cssH * dpr);
+      W = Math.max(1, Math.round(img.offsetWidth * dpr));
+      H = Math.max(1, Math.round(img.offsetHeight * dpr));
+      lx = Math.round((img.offsetLeft + EXTRA_LEFT) * dpr);
+      ly = Math.round(img.offsetTop * dpr);
+      off.width = W; off.height = H;
+      offCtx.clearRect(0, 0, W, H);
+      offCtx.drawImage(img, 0, 0, W, H);
+      frame = offCtx.getImageData(0, 0, W, H);   // throws if the image cannot be read; caught in start()
+      data = frame.data;
+      var n = W * H;
+      A = new Float32Array(n);
+      D = new Float32Array(n);
+      var inked = [];
+      for (var i = 0; i < n; i++) {
+        var a = data[i * 4 + 3] / 255;
+        A[i] = a;
+        if (a < 0.02) continue;
+        var x = i % W, y = (i / W) | 0, u = x / H, v = y / H;
+        // Blotchy noise so it erodes in clusters, plus the right side wearing first,
+        // and faint parts of the ink (already worn) going before solid ones.
+        var raw = 0.32 * noise(u * 7, v * 7) + 0.2 * noise(u * 23, v * 23) + 0.1 * hash(x + 7, y + 3)
+                + 0.38 * (1 - x / W);
+        D[i] = raw * (0.7 + 0.3 * a);
+        inked.push(i);
       }
-      ctx.globalAlpha = 1;
+      // Re-rank so every click removes the same share of ink.
+      inked.sort(function (p, q) { return D[p] - D[q]; });
+      order = new Uint32Array(inked);
+      for (var k = 0; k < order.length; k++) D[order[k]] = (k + 1) / order.length;
+      sync();
+      var c = getComputedStyle(body).getPropertyValue('--ink').trim();
+      if (c) ink = c;
+      if (!cvs.parentNode) brand.appendChild(cvs);
+      brand.classList.add('worn');
+      ready = true;
+      draw();
     }
+
+    function draw() {
+      var fade = 1 - 0.45 * Math.min(1, E);
+      for (var i = 0, n = A.length; i < n; i++) {
+        var a = A[i];
+        if (a < 0.02) continue;
+        var keep = (D[i] - E) / 0.03;
+        keep = keep < 0 ? 0 : keep > 1 ? 1 : keep;
+        data[i * 4 + 3] = a * keep * fade * 255;
+      }
+      offCtx.putImageData(frame, 0, 0);
+      ctx.clearRect(0, 0, cvs.width, cvs.height);
+      ctx.drawImage(off, lx, ly);
+      if (P.length) {
+        ctx.fillStyle = ink;
+        for (var j = 0; j < P.length; j++) {
+          var p = P[j], t = p.age / p.life;
+          ctx.globalAlpha = 0.85 * (1 - t) * (1 - t);
+          ctx.fillRect(p.x, p.y, p.s, p.s);
+        }
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    function shed(upTo) {
+      // Pixels that wore off since the last frame; some of them become dust.
+      while (ptr < order.length && D[order[ptr]] <= upTo) {
+        var i = order[ptr++];
+        if (A[i] > 0.3 && P.length < MAXP && Math.random() < 0.3) {
+          P.push({
+            x: lx + (i % W), y: ly + ((i / W) | 0),
+            vx: (22 + Math.random() * 70) * dpr, vy: (-20 + Math.random() * 28) * dpr,
+            age: 0, life: 0.7 + Math.random() * 1.1,
+            s: dpr * (Math.random() < 0.2 ? 1.7 : 1)
+          });
+        }
+      }
+    }
+
+    function tick(now) {
+      var dt = Math.min(0.05, (now - last) / 1000 || 0.016);
+      last = now;
+      var prev = E;
+      var tau = target < E ? 0.3 : 0.45;               // it grows back a little faster than it wears
+      E += (target - E) * (1 - Math.exp(-dt / tau));
+      if (Math.abs(target - E) < 0.0005) E = target;
+      if (E > prev) shed(E);
+      else if (E < prev) sync();
+      for (var j = P.length - 1; j >= 0; j--) {
+        var p = P[j];
+        p.age += dt;
+        if (p.age >= p.life) { P.splice(j, 1); continue; }
+        p.vx *= 1 - 0.6 * dt; p.vy -= 6 * dpr * dt;      // drag, and a slight lift
+        p.x += p.vx * dt; p.y += p.vy * dt;
+      }
+      draw();
+      if (E !== target || P.length) requestAnimationFrame(tick);
+      else running = false;
+    }
+
+    // level: 0 = untouched, 1 (or a little more) = gone
+    function wearTo(level) {
+      target = level;
+      if (!ready) { img.style.opacity = String(Math.max(0, Math.min(1, 1 - target))); return; }
+      if (calm()) { E = target; sync(); P = []; draw(); return; }
+      if (!running) { running = true; last = performance.now(); requestAnimationFrame(tick); }
+    }
+
+    function start() {
+      try { build(); } catch (err) { ready = false; brand.classList.remove('worn'); }
+    }
+    if (img.complete && img.naturalWidth) start(); else img.addEventListener('load', start);
+    var resizeTimer;
+    window.addEventListener('resize', function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () { if (ready) { P = []; start(); } }, 150);
+    });
+
+    return { wearTo: wearTo };
+  })();
+
+  // ---- 3. The words: characters, then hex, then bits, then nothing ---------------
+  // Every stage is worked out from the title's own text (UTF-8, so Japanese works too).
+  var ZW = '​';                    // zero-width space: a line may break here, between bytes, and nowhere else
+  var HEX = '0123456789abcdef';
+  var encoder = new TextEncoder();
+
+  titles.forEach(function (btn) { btn.dataset.word = btn.textContent.trim(); });
+
+  function bytesOf(text) { return Array.prototype.slice.call(encoder.encode(text)); }
+  function hex(b) { return HEX[b >> 4] + HEX[b & 15]; }
+  function bin(b) { return ('0000000' + b.toString(2)).slice(-8); }
+
+  // Stand-in digits for the character that is turning right now. Seeded, so they hold still between ticks.
+  function flicker(len, digits, seed) {
+    var out = '';
+    for (var i = 0; i < len; i++) {
+      seed = (Math.imul(seed ^ (seed >>> 15), 2246822519) + 374761393 + i) | 0;
+      out += digits[(seed >>> 8) % digits.length];
+    }
+    return out;
   }
 
-  function shed(upTo) {
-    // Pixels that wore off since last frame; some of them become dust.
-    while (ptr < order.length && D[order[ptr]] <= upTo) {
-      var i = order[ptr++];
-      if (A[i] > 0.3 && P.length < MAXP && Math.random() < 0.3) {
-        P.push({
-          x: lx + (i % W), y: ly + ((i / W) | 0),
-          vx: (22 + Math.random() * 70) * dpr, vy: (-20 + Math.random() * 28) * dpr,
-          age: 0, life: 0.7 + Math.random() * 1.1,
-          s: dpr * (Math.random() < 0.2 ? 1.7 : 1)
+  // One pass over every title, top to bottom. plan(btn) says how many units a title has;
+  // render(plan, k, seed) returns its text with the first k units already turned.
+  function sweep(opts, done) {
+    var plans = titles.map(function (btn, i) {
+      var p = opts.plan(btn);
+      p.btn = btn;
+      p.start = i * opts.stagger;
+      p.dur = opts.base + p.n * opts.per;
+      p.k = -1; p.tick = -1;
+      return p;
+    });
+    if (calm()) {
+      plans.forEach(function (p) { p.btn.textContent = opts.render(p, p.n, 0); });
+      done();
+      return;
+    }
+    var t0 = performance.now();
+    function frame(now) {
+      var t = now - t0, tick = Math.floor(now / 50), running = false;
+      plans.forEach(function (p, i) {
+        var q = (t - p.start) / p.dur;
+        if (q < 0) { running = true; return; }
+        var k = q >= 1 ? p.n : Math.floor(q * p.n);
+        if (k < p.n) running = true;
+        if (k === p.k && (k === p.n || tick === p.tick)) return;
+        p.k = k; p.tick = tick;
+        p.btn.textContent = opts.render(p, k, tick * 131 + i * 17 + k);
+      });
+      if (running) requestAnimationFrame(frame);
+      else done();
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function toHex(done) {
+    titles.forEach(function (btn) {
+      btn.setAttribute('aria-label', btn.dataset.word);   // screen readers keep hearing the word
+      btn.classList.add('code');
+    });
+    sweep({
+      stagger: 130, base: 260, per: 36,
+      plan: function (btn) {
+        var chars = Array.from(btn.dataset.word);          // whole characters, so one kanji stays one unit
+        return { n: chars.length, chars: chars, enc: chars.map(function (c) { return bytesOf(c).map(hex).join(ZW); }) };
+      },
+      render: function (p, k, seed) {
+        if (k >= p.n) return p.enc.join(ZW);
+        var edge = flicker(p.enc[k].split(ZW).join('').length, HEX, seed);
+        return p.enc.slice(0, k).concat(edge).join(ZW) + p.chars.slice(k + 1).join('');
+      }
+    }, done);
+  }
+
+  function toBits(done) {
+    titles.forEach(function (btn) { btn.classList.add('bits'); });
+    sweep({
+      stagger: 160, base: 300, per: 48,
+      plan: function (btn) {
+        var bytes = bytesOf(btn.dataset.word);
+        return { n: bytes.length, bytes: bytes };
+      },
+      render: function (p, k, seed) {
+        var parts = p.bytes.slice(0, k).map(bin);
+        if (k < p.n) parts = parts.concat(flicker(8, '01', seed), p.bytes.slice(k + 1).map(hex));
+        return parts.join(ZW);
+      }
+    }, done);
+  }
+
+  function fadeBits(done) {
+    if (calm() || !list.animate) {
+      if (!list.animate) { done(); return; }
+      list.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 900, easing: 'ease' }).onfinish = done;
+      return;
+    }
+    // Every bit becomes its own element with its own moment to go.
+    titles.forEach(function (btn) {
+      var frag = document.createDocumentFragment();
+      bytesOf(btn.dataset.word).forEach(function (b) {
+        bin(b).split('').forEach(function (digit) {
+          var s = document.createElement('span');
+          s.className = 'b';
+          s.textContent = digit;
+          s.style.transitionDelay = Math.round(FADE_SPREAD * Math.pow(Math.random(), 1.25)) + 'ms';
+          frag.appendChild(s);
         });
+        frag.appendChild(document.createTextNode(ZW));
+      });
+      btn.textContent = '';
+      btn.appendChild(frag);
+    });
+    // Let the browser paint the bits at full strength once before they start to go.
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { body.classList.add('fading'); });
+    });
+    setTimeout(done, FADE_SPREAD + FADE_EACH + 200);
+  }
+
+  function restoreWords(done) {
+    body.classList.remove('fading', 'gone', 'descent');
+    titles.forEach(function (btn) {
+      btn.classList.remove('code', 'bits');
+      btn.removeAttribute('aria-label');
+      btn.textContent = ' ';                          // keeps its line while it waits its turn
+    });
+    sweep({
+      stagger: 120, base: 320, per: 34,
+      plan: function (btn) {
+        var chars = Array.from(btn.dataset.word);
+        return { n: chars.length, chars: chars };
+      },
+      render: function (p, k, seed) {
+        var rest = p.chars.slice(k).map(function (c, j) { return c === ' ' ? ' ' : flicker(1, HEX, seed + j * 7); });
+        return p.chars.slice(0, k).concat(rest).join('');
       }
+    }, done);
+  }
+
+  // ---- 4. The sequence ----------------------------------------------------------
+  // Clicks 1 to 17 wear the logo away. The 17th also starts the descent: the words turn to hex,
+  // then to bits. The next click lets the bits fade. The click after that brings a return button,
+  // and return puts everything back.
+  var clicks = 0;
+  var phase = 'live';       // live, hex, bits, fading, gone, return, restoring
+  var busy = false;
+  var timer = 0;
+
+  function swallow(e) { e.stopPropagation(); e.preventDefault(); }
+
+  function descend() {
+    phase = 'hex'; busy = true;
+    following = false;
+    setOpen(null);
+    body.classList.add('descent');
+    scroller.scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' });
+    setTimeout(function () {
+      toHex(function () {
+        say('The words have turned into hexadecimal.');
+        setTimeout(function () { busy = false; }, 350);
+        timer = setTimeout(deeper, HEX_HOLD);
+      });
+    }, calm() ? 0 : 650);                                  // lets the last of the logo drift off first
+  }
+
+  function deeper() {
+    if (phase !== 'hex' || busy) return;
+    clearTimeout(timer);
+    phase = 'bits'; busy = true;
+    toBits(function () {
+      say('The words have turned into bits. One more click and they fade away.');
+      setTimeout(function () { busy = false; }, 500);
+    });
+  }
+
+  function dissolve() {
+    phase = 'fading'; busy = true;
+    fadeBits(function () {
+      phase = 'gone';
+      body.classList.add('gone');
+      scroller.scrollTop = 0;
+      say('Everything has faded away.');
+      setTimeout(function () { busy = false; }, 400);
+      timer = setTimeout(showReturn, RETURN_WAIT);
+    });
+  }
+
+  function showReturn() {
+    if (phase !== 'gone') return;
+    clearTimeout(timer);
+    phase = 'return';
+    list.inert = true;
+    brand.inert = true;
+    returnBtn.hidden = false;
+    void returnBtn.offsetWidth;                            // so the fade-in runs
+    returnBtn.classList.add('in');
+    if (keyboard) returnBtn.focus({ preventScroll: true });
+  }
+
+  function nudge() {
+    if (calm() || !returnBtn.animate) return;
+    returnBtn.animate(
+      [{ transform: 'none' }, { transform: 'translateX(6px)' }, { transform: 'none' }],
+      { duration: 380, easing: 'ease-out' }
+    );
+  }
+
+  function restart() {
+    if (phase !== 'return') return;
+    phase = 'restoring'; busy = true;
+    returnBtn.classList.remove('in');
+    setTimeout(function () { returnBtn.hidden = true; }, calm() ? 0 : 450);
+    list.inert = false;
+    brand.inert = false;
+    clicks = 0;
+    logo.wearTo(0);
+    restoreWords(function () {
+      say('The page is back.');
+      if (keyboard) titles[0].focus({ preventScroll: true });
+      setTimeout(function () { phase = 'live'; busy = false; }, 300);
+    });
+  }
+
+  document.addEventListener('click', function (e) {
+    if (returnBtn.contains(e.target)) return;              // the return button answers for itself
+    if (phase === 'live') {
+      clicks++;
+      logo.wearTo(Math.min(1, clicks / WEAR_CLICKS) * 1.02);
+      if (clicks < WEAR_CLICKS) return;                    // an ordinary click: it still does its normal job
+      swallow(e);
+      descend();
+      return;
     }
-  }
+    swallow(e);
+    if (busy) return;
+    if (phase === 'hex') deeper();
+    else if (phase === 'bits') dissolve();
+    else if (phase === 'gone') showReturn();
+    else if (phase === 'return') nudge();
+  }, true);
 
-  function tick(now) {
-    var dt = Math.min(0.05, (now - last) / 1000 || 0.016);
-    last = now;
-    var prev = E;
-    E += (target - E) * (1 - Math.exp(-dt / 0.45));   // eases there slowly
-    if (Math.abs(target - E) < 0.0005) E = target;
-    if (E > prev) shed(E);
-    for (var j = P.length - 1; j >= 0; j--) {
-      var p = P[j];
-      p.age += dt;
-      if (p.age >= p.life) { P.splice(j, 1); continue; }
-      p.vx *= 1 - 0.6 * dt; p.vy -= 6 * dpr * dt;      // drag, and a slight lift
-      p.x += p.vx * dt; p.y += p.vy * dt;
-    }
-    draw();
-    if (E !== target || P.length) requestAnimationFrame(tick);
-    else running = false;
-  }
-
-  function wear() {
-    if (target >= 1.02) return;
-    target = Math.min(1.02, target + STEP);
-    if (!ready) { img.style.opacity = String(Math.max(0, 1 - target)); return; }
-    if (calm()) { E = target; while (ptr < order.length && D[order[ptr]] <= E) ptr++; draw(); return; }
-    if (!running) { running = true; last = performance.now(); requestAnimationFrame(tick); }
-  }
-
-  function start() {
-    try { build(); } catch (err) { ready = false; brand.classList.remove('worn'); }
-  }
-  if (img.complete && img.naturalWidth) start(); else img.addEventListener('load', start);
-  var resizeTimer;
-  window.addEventListener('resize', function () {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(function () { if (ready) { P = []; start(); } }, 150);
+  returnBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    restart();
   });
-  document.addEventListener('click', wear, true);
 })();
 </script>
 </body>
