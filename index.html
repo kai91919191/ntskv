@@ -5,18 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NTSKV</title>
 <meta name="description" content="NTSKV">
-<meta name="theme-color" content="#777777">
+<meta name="theme-color" content="#9C8368">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;700&display=swap">
 <style>
 :root {
-  --bg: #777777;        /* page grey */
-  --bg-open: #999999;   /* lighter grey while an item is open */
-  --ink: #111111;
-  --ink-dim: rgba(17, 17, 17, 0.6);
-  --ink-hover-dim: rgba(17, 17, 17, 0.75);
+  /* Palette taken from the dried-flower photo */
+  --bg: #9C8368;        /* camel: the page at rest */
+  --bg-open: #C3AF96;   /* sand: a step lighter while an item is open */
+  --ink: #1C130C;       /* seed brown: text and wordmark */
+  --ink-dim: rgba(28, 19, 12, 0.6);
+  --ink-hover-dim: rgba(28, 19, 12, 0.75);
+  --ochre: #AF8752;     /* butterfly wing: text selection */
   --gutter: 0.75em;
 }
 html, body { margin: 0; height: 100%; }
@@ -31,6 +33,7 @@ body {
   transition: background-color 0.45s ease;
 }
 body.has-open { background: var(--bg-open); }
+::selection { background: var(--ochre); color: var(--ink); }
 
 .site { position: relative; height: 100vh; height: 100dvh; overflow: hidden; }
 
@@ -47,7 +50,7 @@ body.has-open { background: var(--bg-open); }
   height: 100%;
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: rgba(17, 17, 17, 0.3) transparent;
+  scrollbar-color: rgba(28, 19, 12, 0.3) transparent;
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 56%, transparent);
           mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 56%, transparent);
 }
