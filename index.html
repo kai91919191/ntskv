@@ -76,18 +76,19 @@ body.has-open { background: var(--bg-open); }
 .brand canvas { position: absolute; top: 0; right: 0; pointer-events: none; }
 .brand.worn img { visibility: hidden; }
 
-/* The tea stain. The ring hangs from PRINCIPLES: its upper left arc runs through the end of that
-   word and of the one below it, and the rest of it sits in the clear beside the short words.
+/* The tea stain. The ring sits low on the page, beside the last two titles: its left side runs through
+   the end of ABOUT and of CONTACT, and the rest of it lies in the open space below and to the right.
    It lies under the words, so they stay readable; it soaks into whatever colour the page is
    (multiply), so it lightens with the page when an item opens; and it is not part of the list,
    so it is still there when everything else has gone. */
 .stain {
-  --stain-x: 2.23rem;      /* how far right of the start of the words the picture begins */
-  --stain-y: -1.43rem;     /* where its top sits, measured from the middle of the second line */
-  --stain-w: 11.46rem;     /* how wide the picture is */
+  --stain-y: calc(var(--top) + (var(--rows) - 1.5) * (var(--row) + var(--gap)) + var(--row) / 2);   /* height of the ring's centre: midway between the last two titles */
+  --stain-x: 2.8rem;       /* how far into the words the ring's left side reaches */
+  /* how wide the picture is: full size where there is room, smaller where the screen is short, so the ring is never cut off */
+  --stain-w: max(7rem, min(11.46rem, (100 * var(--vh) - var(--stain-y) - 0.9rem) / 0.514));
   position: absolute; z-index: 0;
-  left: calc(var(--gutter) + var(--stain-x));
-  top: calc(var(--top) + var(--row) + var(--gap) + var(--row) / 2 + var(--stain-y));
+  left: calc(var(--gutter) + var(--stain-x) - 0.0669 * var(--stain-w));
+  top: calc(var(--stain-y) - 0.5003 * var(--stain-w));
   width: var(--stain-w); height: auto;
   opacity: 0.5;            /* its strength: the band is broad, so it stays light enough to read through */
   mix-blend-mode: multiply;
