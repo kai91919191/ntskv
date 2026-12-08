@@ -26,7 +26,7 @@ The tea stain is the one thing that never changes: it is there under the words, 
 ## Files
 
 - `index.html` holds the page, its styles and its script.
-- `ntskv.png` is the wordmark: worn, letterpress-style lettering with a transparent background.
+- `ntskv.png` is the wordmark: worn, letterpress-style lettering in white, with a transparent background.
 - `stain.webp` is the tea stain: a ring with a transparent background.
 - `fonts/` holds Bebas Neue (two small files, served from the site itself) and its licence, `OFL.txt`.
 - `favicon.svg` is the browser tab icon.
@@ -37,13 +37,13 @@ Each item in `index.html` is a `<section class="entry">`. Change the title insid
 
 The typeface is Bebas Neue. It has one weight and capitals only, so everything reads in capitals whatever is typed; Japanese falls back to the system's own gothic. Titles are `--title` (1.5 times the text size).
 
-The colours come from a dried-flower photo: camel `--bg` at rest, sand `--bg-open` when an item is open, seed brown `--ink` for text, and a very dark grey `--return` for the return button. They are at the top of the `<style>` block.
+The colours are two dark reds and white: dried blood `--bg` (`#630D0D`) at rest, burnt crimson `--bg-open` (`#961B1B`) while an item is open, and white `--ink` for the text, the wordmark and the return button. They are at the top of the `<style>` block. The wordmark `ntskv.png` is white lettering on a transparent background; its worn texture is in the transparency.
 
 The titles sit close, like the lines of one text. `--gap` is the room between them: 0.45rem at most, less on a short screen so that all the titles stay in view, and 0.2rem on touch screens, where every title is already a fingertip tall.
 
-Going down the list each title is a little lighter than the one above: full strength at the first, about three quarters at the last, and anything lower fades out towards the bottom edge. That is the mask on `.scroll`; the `0.75` in it sets how light the last title gets.
+Going down the list each title is a little fainter than the one above: full strength at the first, about three quarters at the last, and anything lower fades out towards the bottom edge. That is the mask on `.scroll`; the `0.75` in it sets how light the last title gets.
 
-The tea stain is the `.stain` rule. The ring sits low on the page, beside the last two titles: its left side runs through the end of ABOUT and of CONTACT, and the rest lies in the open space below and to the right. `--stain-x` says how far into the words its left side reaches, `--stain-y` is the height of its centre (midway between the last two titles), `--stain-w` its size (it shrinks on a short screen so the ring is never cut off) and `opacity` its strength (0.5: its band is broad, so it stays light enough to read through). It is laid on with `mix-blend-mode: multiply`, so it darkens whatever colour the page is and the words stay readable on top of it. To swap the picture, replace `stain.webp` with another ring on a transparent (or pure white) background; a ring that sits differently inside its picture will need the three numbers in `left`, `top` and `--stain-w` adjusted.
+The tea stain is the `.stain` rule. The ring sits low on the page, beside the last two titles: its left side runs through the end of ABOUT and of CONTACT, and the rest lies in the open space below and to the right. `--stain-x` says how far into the words its left side reaches, `--stain-y` is the height of its centre (midway between the last two titles), `--stain-w` its size (it shrinks on a short screen so the ring is never cut off) and `opacity` its strength. It is laid on with `mix-blend-mode: multiply`, so it shows as a darker ring in whatever red the page is, and the white words stay readable on top of it. To swap the picture, replace `stain.webp` with another ring on a transparent (or pure white) background; a ring that sits differently inside its picture will need the three numbers in `left`, `top` and `--stain-w` adjusted.
 
 The timings sit at the top of the `<script>`: `WEAR_CLICKS` (17), `QUIET` (the pause that makes a click a new press), `FADE_SPREAD`, `FADE_EACH` and `RETURN_WAIT`.
 
