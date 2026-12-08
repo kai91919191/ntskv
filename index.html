@@ -77,19 +77,19 @@ body.has-open { background: var(--bg-open); }
 .brand.worn img { visibility: hidden; }
 
 /* The tea stain. The ring hangs from PRINCIPLES: its upper left arc runs through the end of that
-   word and of the one below it, and the heavy pooled side sits in the clear beside the short words.
+   word and of the one below it, and the rest of it sits in the clear beside the short words.
    It lies under the words, so they stay readable; it soaks into whatever colour the page is
    (multiply), so it lightens with the page when an item opens; and it is not part of the list,
    so it is still there when everything else has gone. */
 .stain {
   --stain-x: 2.23rem;      /* how far right of the start of the words the picture begins */
-  --stain-y: -1.2rem;      /* where its top sits, measured from the middle of the second line */
-  --stain-w: 11.74rem;     /* how wide the picture is */
+  --stain-y: -1.43rem;     /* where its top sits, measured from the middle of the second line */
+  --stain-w: 11.46rem;     /* how wide the picture is */
   position: absolute; z-index: 0;
   left: calc(var(--gutter) + var(--stain-x));
   top: calc(var(--top) + var(--row) + var(--gap) + var(--row) / 2 + var(--stain-y));
   width: var(--stain-w); height: auto;
-  opacity: 0.9;            /* its strength */
+  opacity: 0.5;            /* its strength: the band is broad, so it stays light enough to read through */
   mix-blend-mode: multiply;
   pointer-events: none; -webkit-user-select: none; user-select: none;
   transition: opacity 1.6s ease;
@@ -195,7 +195,7 @@ body.gone .scroll { overflow: hidden; }
     </button>
   </h1>
 
-  <img class="stain" src="stain.webp" alt="" width="803" height="865" draggable="false" decoding="async">
+  <img class="stain" src="stain.webp" alt="" width="686" height="696" draggable="false" decoding="async">
 
   <main class="scroll">
     <div class="list">

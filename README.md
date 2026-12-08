@@ -41,7 +41,7 @@ The colours come from a dried-flower photo: camel `--bg` at rest, sand `--bg-ope
 
 The room between the titles is `--gap`. It is worked out from the height of the screen so that all the titles stay in view: up to 0.9rem on a tall screen, less on a short one.
 
-The tea stain is the `.stain` rule. The ring hangs from the second title: its upper left arc runs through the end of PRINCIPLES and of HISTORY, and its heavy side sits in the clear beside the short words. `--stain-x` and `--stain-y` move it, `--stain-w` sizes it and `opacity` sets its strength. It is laid on with `mix-blend-mode: multiply`, so it darkens whatever colour the page is and the words stay readable on top of it. To swap the picture, replace `stain.webp` with another ring on a transparent (or pure white) background; a ring that sits differently inside its picture will need new `--stain-x` and `--stain-y`.
+The tea stain is the `.stain` rule. The ring hangs from the second title: its upper left arc runs through the end of PRINCIPLES and of HISTORY, and the rest of it sits in the clear beside the short words. `--stain-x` and `--stain-y` move it, `--stain-w` sizes it and `opacity` sets its strength (0.5: its band is broad, so it stays light enough to read through). It is laid on with `mix-blend-mode: multiply`, so it darkens whatever colour the page is and the words stay readable on top of it. To swap the picture, replace `stain.webp` with another ring on a transparent (or pure white) background; a ring that sits differently inside its picture will need new `--stain-x` and `--stain-y`.
 
 The timings sit at the top of the `<script>`: `WEAR_CLICKS` (17), `QUIET` (the pause that makes a click a new press), `FADE_SPREAD`, `FADE_EACH` and `RETURN_WAIT`.
 
