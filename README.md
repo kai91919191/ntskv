@@ -50,7 +50,7 @@ Quick taps on a phone do not zoom the page (`touch-action: manipulation`); pinch
 
 ## Temporary: the colour tester
 
-While the colour is being decided, CONTACT holds a small tester under its text. **Previous** and **Next** step the whole page through forty-six trial colours; **Darker**, **Base** and **Lighter** give three shades of the one on show. The name and number of the colour are written above the buttons.
+While the colour is being decided, CONTACT holds a small tester under its text. **Previous** and **Next** step the whole page through fifty-two trial colours; **Darker**, **Base** and **Lighter** give three shades of the one on show. The name and number of the colour are written above the buttons.
 
 It changes the page only in the browser where it is pressed, and nothing is stored: a reload puts the live colour back. Every visitor can see it while it is there.
 
