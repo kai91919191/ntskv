@@ -725,16 +725,15 @@ body.white .brand:focus-visible { outline-color: var(--bg); }   /* a focus ring 
   // ---- 4. The picture: the bits gather into pines by a river ----------------------
   // When the bits are let go they do not simply fade. They leave their lines and take their places
   // in a picture made of nothing but 0s and 1s. The bits of the titles are too few for it, so the
-  // rest grow in around them: the trees from the ground up, the river from one side, then a stag
-  // on the bank. The picture stands for a moment, the river running, and then goes bit by bit.
-  // It is worked out for the screen it is on, and it is a different forest every time.
+  // rest grow in around them: the trees from the ground up, the river from one side. The picture
+  // stands for a moment, the river running, and then goes bit by bit. It is worked out for the
+  // screen it is on, and it is a different forest every time.
   var picture = (function () {
 
     // The scene on a grid of digits: { cols, cw, ch, cells }. Each cell has c, r (column, row),
     // x, y (its corner on the screen), bit, a (its strength) and kind: 1 far tree, 2 near tree,
-    // 3 the bank, 4 water, 5 the stag. Trees and the stag also carry up (rows above the bank);
-    // water carries d (0 at the bank, 1 at the bottom of the screen) and m (1 where a tree is
-    // mirrored).
+    // 3 the bank, 4 water. Trees also carry up (rows above the bank); water carries d (0 at the
+    // bank, 1 at the bottom of the screen) and m (1 where a tree is mirrored).
     function makeScene(W, H, size, seed) {
       var s = seed >>> 0;
       function rnd() {                                     // a small seeded generator, so one seed is always one forest
@@ -781,51 +780,6 @@ body.white .brand:focus-visible { outline-color: var(--bg); }   /* a focus ring 
       for (i = 0; i < nNear; i++) near.push({ x: (i + 0.2 + 0.6 * rnd()) / nNear * W, h: tall * (0.52 + 0.48 * rnd()), k: 2, a: 1 });
       near.sort(function (p, q) { return p.h - q.h; });
       trees.concat(near).forEach(function (t) { pine(t.x - ox, t.h, t.k, t.a); });
-
-      // A stag stands on the bank, where the near trees leave it the most room. Each # is a digit.
-      // The larger one is for tall forests; where the trees are short it is the smaller one.
-      var STAG = tall / ch >= 20 ? [
-        '...........#.#.#',
-        '...........#####',
-        '............##..',
-        '...........#####',
-        '..........###...',
-        '.##########.....',
-        '###########.....',
-        '.#########......',
-        '.#.#....#.#.....',
-        '.#.#....#.#.....',
-        '.#.#....#.#.....'
-      ] : [
-        '........#.#.',
-        '........###.',
-        '........####',
-        '.......##...',
-        '.#######....',
-        '########....',
-        '.#.#..#.#...',
-        '.#.#..#.#...'
-      ];
-      var sw = STAG[0].length, sh = STAG.length;
-      if (cols >= sw + 6 && ground >= sh + 2) {
-        var left = rnd() < 0.5;                              // which way it looks
-        var at = 2, least = Infinity, crowd, c0;
-        for (c0 = 2; c0 <= cols - sw - 2; c0++) {
-          crowd = 6 * rnd();                                 // among places that are equally open, any
-          for (r = ground - sh; r < ground; r++) for (c = c0 - 2; c < c0 + sw + 2; c++) if (kind[r * cols + c] === 2) crowd++;
-          if (crowd < least) { least = crowd; at = c0; }
-        }
-        var stag = [];
-        for (r = 0; r < sh; r++) for (c = 0; c < sw; c++) if (STAG[r].charAt(left ? sw - 1 - c : c) === '#') stag.push((ground - sh + r) * cols + at + c);
-        stag.forEach(function (i) {                          // room around it, so it stands clear of the trees
-          var r = Math.floor(i / cols), c = i % cols, dr, dc, rr, cc;
-          for (dr = -1; dr <= 1; dr++) for (dc = -2; dc <= 2; dc++) {
-            rr = r + dr; cc = c + dc;
-            if (rr >= 0 && rr < ground && cc >= 0 && cc < cols) { kind[rr * cols + cc] = 0; a[rr * cols + cc] = 0; }
-          }
-        });
-        stag.forEach(function (i) { kind[i] = 5; a[i] = 1; up[i] = ground - Math.floor(i / cols); });
-      }
 
       for (c = 0; c < cols; c++) { i = ground * cols + c; kind[i] = 3; a[i] = 0.92; up[i] = 0; }   // the bank: one unbroken line
 
@@ -925,12 +879,11 @@ body.white .brand:focus-visible { outline-color: var(--bg); }   /* a focus ring 
           c.go = FADE_SPREAD * Math.pow(Math.random(), 1.25);                // when it goes
           c.come = k * (c.kind === 4 ? 500 + 1300 * c.c / scene.cols         // when it comes: the river runs in from the left,
                  : c.kind === 3 ? 500 * c.c / scene.cols                     // the bank is drawn first,
-                 : c.kind === 5 ? 1500 + 500 * Math.random()                 // the stag steps out last,
                  : 250 + 1350 * c.up / tallest + 200 * Math.random());       // and the trees grow from the ground up
         });
         // The bits of the titles take places among the trees and along the bank, spread over the
         // whole picture and in the order they stand, left to right, so their paths do not cross much.
-        var places = still.filter(function (c) { return c.kind !== 5; }).sort(function (p, q) { return p.c - q.c || p.r - q.r; });
+        var places = still.slice().sort(function (p, q) { return p.c - q.c || p.r - q.r; });
         var order = bits.slice().sort(function (p, q) { return p.x - q.x || p.y - q.y; });
         var n = Math.min(order.length, places.length);
         flyers = order.map(function (b, i) {
@@ -1119,7 +1072,7 @@ body.white .brand:focus-visible { outline-color: var(--bg); }   /* a focus ring 
     }
     var drawing = false;
     try { drawing = picture.play(after); } catch (err) { drawing = false; }
-    if (drawing) say('The bits gather into pine trees by a river, with a stag on the bank.');
+    if (drawing) say('The bits gather into pine trees by a river.');
     else { body.classList.remove('drawn'); fadeBits(after); }   // no picture on this browser: the bits fade where they stand
   }
 
