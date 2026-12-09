@@ -11,7 +11,7 @@ Only clicks on the logo (or on the place it was) take the page apart. Clicking t
 1. **Clicks 1 to 17** wear the logo away, right side first, with dust drifting off it.
 2. **The 17th click** also turns the titles into hex: the bytes of their own letters.
 3. **The next click on the same spot** turns them into bits.
-4. **The next** lets the bits fade away, one by one.
+4. **The next** lets the bits go. They leave their lines and gather into a picture made only of 0s and 1s: pine trees on a bank, with a river running below. The picture stands for a moment and then fades away, bit by bit.
 5. **A click anywhere on the empty page** lets it fade slowly to white.
 6. **A click where the logo was** lets the white fade slowly back to the page's own colour. Then the words re-form, the logo grows back, and the count starts over.
 
@@ -22,6 +22,8 @@ Each level needs a press of its own. Quick clicks that simply carry on from the 
 The titles keep their usual job the whole time. While they rest as hex or bits, clicking one turns it back into its real word and opens its text; clicking it again closes it and it goes back to code.
 
 The hex and bits are worked out from each title when the page loads, so they always match the words, in any language.
+
+The picture is worked out for the screen it is shown on, and it is a different forest every time. The bits of the titles are too few to draw it, so the rest grow in around them: the trees from the ground up, the river from one side. It is drawn in the text colour. Visitors who have asked their device for less motion see the finished picture appear, stand and go, with nothing flying.
 
 ## Files
 
@@ -42,7 +44,7 @@ The titles sit close, like the lines of one text. `--gap` is the room between th
 
 Going down the list each title is a little fainter than the one above: full strength at the first, about three quarters at the last, and anything lower fades out towards the bottom edge. That is the mask on `.scroll`; the `0.75` in it sets how light the last title gets.
 
-The timings sit at the top of the `<script>`: `WEAR_CLICKS` (17), `QUIET` (the pause that makes a click a new press), `FADE_SPREAD`, `FADE_EACH`, `PAGE_FADE` (how long the empty page takes to turn white, and to turn back) and `IDLE_WAIT` (how long an empty page waits for a click before it moves on by itself).
+The timings sit at the top of the `<script>`: `WEAR_CLICKS` (17), `QUIET` (the pause that makes a click a new press), `PICTURE_GROW` (how long the bits take to gather into the picture), `PICTURE_HOLD` (how long it stands), `FADE_SPREAD`, `FADE_EACH`, `PAGE_FADE` (how long the empty page takes to turn white, and to turn back) and `IDLE_WAIT` (how long an empty page waits for a click before it moves on by itself).
 
 Quick taps on a phone do not zoom the page (`touch-action: manipulation`); pinch zoom still works.
 
