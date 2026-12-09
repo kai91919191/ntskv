@@ -27,7 +27,6 @@
   --ink: #FFFFFF;       /* white: text and wordmark */
   --ink-dim: rgba(255, 255, 255, 0.6);
   --ink-hover-dim: rgba(255, 255, 255, 0.75);
-  --return: #FFFFFF;    /* the return button */
   --gutter: 0.75rem;
   --top: max(22vh, 5.4rem);  /* where the first line sits */
   --rows: 7;                 /* how many titles there are */
@@ -134,37 +133,15 @@ body.fading .title .b { opacity: 0; }
 body.gone .list { visibility: hidden; }
 body.gone .scroll { overflow: hidden; }
 
-/* The way back: a small button on the first line of the empty page. */
-.return-slot {
-  position: absolute; z-index: 3; left: var(--gutter); top: var(--top);
-  height: var(--row); display: flex; align-items: center;
-  pointer-events: none;
-}
-.return {
-  -webkit-appearance: none; appearance: none;
-  display: inline-flex; align-items: center; gap: 0.5em;
-  margin: 0; padding: 0.55em 1em 0.5em 0.8em;
-  font: inherit; font-size: max(17px, 0.62rem); line-height: 1; letter-spacing: 0.08em;
-  color: var(--return); background: none;
-  border: 1px solid currentColor; border-radius: 999px;
-  cursor: pointer; pointer-events: auto;
-  -webkit-tap-highlight-color: transparent;
-  opacity: 0; transform: translateY(6px);
-  transition: opacity 0.6s ease, transform 0.6s ease, background-color 0.2s ease, color 0.2s ease;
-}
-.return[hidden] { display: none; }
-.return.in { opacity: 1; transform: none; }
-.return svg { display: block; width: 1.15em; height: 1.15em; }
-.return:focus-visible { outline: 2px solid var(--return); outline-offset: 3px; }
-@media (hover: hover) and (pointer: fine) {
-  .return:hover { background: var(--return); color: var(--bg); }
-}
+/* The empty page can turn white and come back. Both ways it takes its time. */
+body.slow { transition-duration: var(--page-fade, 3.6s); transition-timing-function: ease-in-out; }
+body.white { background: #FFFFFF; }
+body.white .brand:focus-visible { outline-color: var(--bg); }   /* a focus ring that shows on white */
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @media (pointer: coarse) {
   :root { --row: max(44px, var(--title)); --gap: 0.2rem; }  /* on touch screens every title is at least a fingertip tall, so less is needed between */
-  .return { min-height: 44px; padding-top: 0; padding-bottom: 0; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
 </style>
@@ -218,13 +195,6 @@ body.gone .scroll { overflow: hidden; }
     </div>
   </main>
 
-  <div class="return-slot">
-    <button type="button" class="return" hidden>
-      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
-      <span>return</span>
-    </button>
-  </div>
-
   <p class="sr-only" id="status" role="status" aria-live="polite"></p>
 </div>
 
@@ -237,7 +207,8 @@ body.gone .scroll { overflow: hidden; }
   var QUIET = 600;          // ms of pause that makes a click a new press, not the tail of a burst of quick ones
   var FADE_SPREAD = 3200;   // ms over which the bits begin to go, one by one
   var FADE_EACH = 1500;     // ms each bit takes to fade
-  var RETURN_WAIT = 8000;   // ms of empty page before the return button shows by itself (a click shows it at once)
+  var PAGE_FADE = 3600;     // ms the empty page takes to turn white, and to turn back
+  var IDLE_WAIT = 10000;    // ms an empty page waits for a click before it moves on by itself, so nobody is left with nothing
 
   var body = document.body;
   var scroller = document.querySelector('.scroll');
@@ -245,13 +216,14 @@ body.gone .scroll { overflow: hidden; }
   var entries = Array.prototype.slice.call(document.querySelectorAll('.entry'));
   var titles = entries.map(function (entry) { return entry.querySelector('.title'); });
   var brand = document.querySelector('.brand');
-  var returnBtn = document.querySelector('.return');
+  var themeMeta = document.querySelector('meta[name="theme-color"]');
   var statusEl = document.getElementById('status');
 
   function calm() {
     return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }
   function say(text) { statusEl.textContent = text; }
+  body.style.setProperty('--page-fade', PAGE_FADE + 'ms');
 
   // Focus is only moved for visitors who are driving with the keyboard, so nobody else sees focus rings.
   var keyboard = false;
@@ -698,7 +670,8 @@ body.gone .scroll { overflow: hidden; }
   // Only clicks on the logo (or on the place it was) take the page apart, one level at a time:
   //   clicks 1 to 17 wear the logo away, and the 17th turns the words to hex
   //   the next turns them to bits, the next lets the bits fade
-  //   then one more click, anywhere on the empty page, brings a return button that puts everything back.
+  //   a click on the empty page lets it fade slowly to white
+  //   and a click where the logo was lets the white fade back; then the words and the logo return.
   // The titles keep their usual job throughout: click one and it reads as its real word and opens,
   // click it again and it closes and goes back to code.
   // Each level after the logo is gone needs a press of its own: quick clicks that simply carry on
@@ -713,7 +686,7 @@ body.gone .scroll { overflow: hidden; }
     return isNew;
   }
 
-  var phase = 'live';       // live, fading, gone, return, restoring
+  var phase = 'live';       // live, fading, gone, whitening, white, restoring
   var busy = false;         // true while a level change is playing
   var timer = 0;
 
@@ -742,54 +715,62 @@ body.gone .scroll { overflow: hidden; }
       body.classList.add('gone');
       scroller.scrollTop = 0;
       say('Everything has faded away.');
+      if (keyboard) brand.focus({ preventScroll: true });    // the logo's place is where the next press goes
       setTimeout(function () { busy = false; }, 400);
-      timer = setTimeout(showReturn, RETURN_WAIT);
+      timer = setTimeout(whiten, IDLE_WAIT);
     });
   }
 
-  function showReturn() {
+  // The browser's own bars follow the page while its colour changes.
+  function tint() {
+    if (!themeMeta) return;
+    var until = performance.now() + (calm() ? 0 : PAGE_FADE) + 120;
+    (function step() {
+      themeMeta.setAttribute('content', getComputedStyle(body).backgroundColor);
+      if (performance.now() < until) requestAnimationFrame(step);
+    })();
+  }
+
+  function whiten() {                                      // the empty page → white
     if (phase !== 'gone') return;
     clearTimeout(timer);
-    phase = 'return';
-    list.inert = true;
-    brand.inert = true;
-    returnBtn.hidden = false;
-    void returnBtn.offsetWidth;                            // so the fade-in runs
-    returnBtn.classList.add('in');
-    if (keyboard) returnBtn.focus({ preventScroll: true });
+    phase = 'whitening'; busy = true;
+    body.classList.add('slow', 'white');
+    tint();
+    setTimeout(function () {
+      phase = 'white'; busy = false;
+      say('The page is white.');
+      timer = setTimeout(comeBack, IDLE_WAIT);
+    }, calm() ? 0 : PAGE_FADE);
   }
 
-  function nudge() {
-    if (calm() || !returnBtn.animate) return;
-    returnBtn.animate(
-      [{ transform: 'none' }, { transform: 'translateX(6px)' }, { transform: 'none' }],
-      { duration: 380, easing: 'ease-out' }
-    );
-  }
-
-  function restart() {
-    if (phase !== 'return') return;
+  function comeBack() {                                    // white → the page's own colour, and then everything returns
+    if (phase !== 'white') return;
+    clearTimeout(timer);
     phase = 'restoring'; busy = true;
-    returnBtn.classList.remove('in');
-    setTimeout(function () { returnBtn.hidden = true; }, calm() ? 0 : 450);
-    list.inert = false;
-    brand.inert = false;
-    clicks = 0;
-    mode = 'words';
-    logo.wearTo(0);
-    restoreWords(function () {
-      say('The page is back.');
-      if (keyboard) titles[0].focus({ preventScroll: true });
-      setTimeout(function () { phase = 'live'; busy = false; }, 300);
-    });
+    body.classList.remove('white');
+    tint();
+    setTimeout(function () {
+      body.classList.remove('slow');
+      clicks = 0;
+      mode = 'words';
+      logo.wearTo(0);
+      restoreWords(function () {
+        say('The page is back.');
+        if (keyboard) titles[0].focus({ preventScroll: true });
+        setTimeout(function () { phase = 'live'; busy = false; }, 300);
+      });
+    }, calm() ? 0 : PAGE_FADE);
   }
 
   document.addEventListener('click', function (e) {
-    if (returnBtn.contains(e.target)) return;              // the return button answers for itself
     var onLogo = brand.contains(e.target);
-    var pressed = (onLogo || phase !== 'live') && newPress();   // title and background clicks on the live page are not presses
-    if (phase === 'gone') { swallow(e); if (!busy && pressed) showReturn(); return; }
-    if (phase === 'return') { swallow(e); nudge(); return; }
+    // Which clicks count as a press: on the live page and on the white page only the logo's place;
+    // anywhere on the empty page, and anywhere while a change is playing (so a burst never runs ahead).
+    var counts = phase === 'live' || phase === 'white' ? onLogo : true;
+    var pressed = counts && newPress();
+    if (phase === 'gone') { swallow(e); if (!busy && pressed) whiten(); return; }
+    if (phase === 'white') { swallow(e); if (!busy && pressed) comeBack(); return; }
     if (phase !== 'live' || busy) { swallow(e); return; }  // a change is playing: wait for it
     if (!onLogo) return;                                   // everything but the logo keeps its usual job
 
@@ -808,10 +789,6 @@ body.gone .scroll { overflow: hidden; }
     }
   }, true);
 
-  returnBtn.addEventListener('click', function (e) {
-    e.stopPropagation();
-    restart();
-  });
 })();
 </script>
 </body>

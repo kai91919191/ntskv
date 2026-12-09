@@ -12,8 +12,10 @@ Only clicks on the logo (or on the place it was) take the page apart. Clicking t
 2. **The 17th click** also turns the titles into hex: the bytes of their own letters.
 3. **The next click on the same spot** turns them into bits.
 4. **The next** lets the bits fade away, one by one.
-5. **A click anywhere on the empty page** brings a small `return` button. If nobody clicks, it shows by itself after eight seconds so no one is left on an empty page.
-6. **return** puts everything back: the words re-form, the logo grows back, and the count starts over.
+5. **A click anywhere on the empty page** lets it fade slowly to white.
+6. **A click where the logo was** lets the white fade slowly back to the page's own colour. Then the words re-form, the logo grows back, and the count starts over.
+
+If nobody clicks, each of the two empty pages moves on by itself after ten seconds, so no visitor is left with nothing.
 
 Each level needs a press of its own. Quick clicks that simply carry on from the burst before do not count, so however fast someone hammers the logo, the hex stays until they pause and press again.
 
@@ -34,12 +36,12 @@ Each item in `index.html` is a `<section class="entry">`. Change the title insid
 
 The typeface is Bebas Neue. It has one weight and capitals only, so everything reads in capitals whatever is typed; Japanese falls back to the system's own gothic. Titles are `--title` (1.5 times the text size).
 
-The colours are two dark reds and white: dried blood `--bg` (`#630D0D`) at rest, burnt crimson `--bg-open` (`#961B1B`) while an item is open, and white `--ink` for the text, the wordmark and the return button. They are at the top of the `<style>` block. The wordmark `ntskv.png` is white lettering on a transparent background; its worn texture is in the transparency.
+The colours are two dark reds and white: dried blood `--bg` (`#630D0D`) at rest, burnt crimson `--bg-open` (`#961B1B`) while an item is open, and white `--ink` for the text and the wordmark. They are at the top of the `<style>` block. The wordmark `ntskv.png` is white lettering on a transparent background; its worn texture is in the transparency.
 
 The titles sit close, like the lines of one text. `--gap` is the room between them: 0.45rem at most, less on a short screen so that all the titles stay in view, and 0.2rem on touch screens, where every title is already a fingertip tall.
 
 Going down the list each title is a little fainter than the one above: full strength at the first, about three quarters at the last, and anything lower fades out towards the bottom edge. That is the mask on `.scroll`; the `0.75` in it sets how light the last title gets.
 
-The timings sit at the top of the `<script>`: `WEAR_CLICKS` (17), `QUIET` (the pause that makes a click a new press), `FADE_SPREAD`, `FADE_EACH` and `RETURN_WAIT`.
+The timings sit at the top of the `<script>`: `WEAR_CLICKS` (17), `QUIET` (the pause that makes a click a new press), `FADE_SPREAD`, `FADE_EACH`, `PAGE_FADE` (how long the empty page takes to turn white, and to turn back) and `IDLE_WAIT` (how long an empty page waits for a click before it moves on by itself).
 
 Quick taps on a phone do not zoom the page (`touch-action: manipulation`); pinch zoom still works.
