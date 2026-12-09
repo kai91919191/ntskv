@@ -36,7 +36,7 @@ Each item in `index.html` is a `<section class="entry">`. Change the title insid
 
 The typeface is Bebas Neue. It has one weight and capitals only, so everything reads in capitals whatever is typed; Japanese falls back to the system's own gothic. Titles are `--title` (1.5 times the text size).
 
-The colours are two dark reds and white: dried blood `--bg` (`#630D0D`) at rest, burnt crimson `--bg-open` (`#961B1B`) while an item is open, and white `--ink` for the text and the wordmark. They are at the top of the `<style>` block. The wordmark `ntskv.png` is white lettering on a transparent background; its worn texture is in the transparency.
+The colours are two dark greens and white: blackened green `--bg` (`#1B2114`) at rest, dark forest moss `--bg-open` (`#252B1E`) while an item is open, and white `--ink` for the text and the wordmark. They are at the top of the `<style>` block. The wordmark `ntskv.png` is white lettering on a transparent background; its worn texture is in the transparency.
 
 The titles sit close, like the lines of one text. `--gap` is the room between them: 0.45rem at most, less on a short screen so that all the titles stay in view, and 0.2rem on touch screens, where every title is already a fingertip tall.
 
