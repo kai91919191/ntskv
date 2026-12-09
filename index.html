@@ -726,16 +726,15 @@ body.white .brand:focus-visible { outline-color: var(--bg); }   /* a focus ring 
   // When the bits are let go they do not simply fade. They leave their lines and take their places
   // in a picture made of nothing but 0s and 1s. The bits of the titles are too few for it, so the
   // rest grow in around them: the trees from the ground up, the river from one side, then a stag
-  // on the bank, while a few birds cross the sky. The picture stands for a moment, the river
-  // running, and then goes bit by bit. It is worked out for the screen it is on, and it is a
-  // different forest every time.
+  // on the bank. The picture stands for a moment, the river running, and then goes bit by bit.
+  // It is worked out for the screen it is on, and it is a different forest every time.
   var picture = (function () {
 
-    // The scene on a grid of digits: { cols, cw, ch, cells, sky }. Each cell has c, r (column, row),
+    // The scene on a grid of digits: { cols, cw, ch, cells }. Each cell has c, r (column, row),
     // x, y (its corner on the screen), bit, a (its strength) and kind: 1 far tree, 2 near tree,
     // 3 the bank, 4 water, 5 the stag. Trees and the stag also carry up (rows above the bank);
     // water carries d (0 at the bank, 1 at the bottom of the screen) and m (1 where a tree is
-    // mirrored). sky is how far down the open sky reaches before the tallest tree begins.
+    // mirrored).
     function makeScene(W, H, size, seed) {
       var s = seed >>> 0;
       function rnd() {                                     // a small seeded generator, so one seed is always one forest
@@ -845,7 +844,7 @@ body.white .brand:focus-visible { outline-color: var(--bg); }   /* a focus ring 
           cells.push(cell);
         }
       }
-      return { cols: cols, cw: cw, ch: ch, cells: cells, sky: oy + Math.max(3 * ch, gy - tall) };
+      return { cols: cols, cw: cw, ch: ch, cells: cells };
     }
 
     // How strongly a water cell shows at time t: ripples that travel along the river, thinner
@@ -907,9 +906,8 @@ body.white .brand:focus-visible { outline-color: var(--bg); }   /* a focus ring 
       var size = Math.round(0.58 * parseFloat(getComputedStyle(document.documentElement).fontSize));   // the digits of the picture: small, but still read as 0 and 1
       var seed = (Math.random() * 4294967296) >>> 0;
       var k = PICTURE_GROW / 2600;                         // the moments below are written for 2.6 s and stretch with the setting
-      var W = 0, H = 0, scene, still, water, flyers, sprites, padX, base, flock, birds;
+      var W = 0, H = 0, scene, still, water, flyers, sprites, padX, base;
       var landed = false;                                  // true once nothing is in flight any more
-      var quiet = calm();                                  // no motion wanted: nothing flies, the birds hang where they are
 
       function lay() {
         W = site.clientWidth; H = site.clientHeight;
@@ -940,18 +938,6 @@ body.white .brand:focus-visible { outline-color: var(--bg); }   /* a focus ring 
           if (cell) { cell.taken = true; cell.bit = b.ch === '1' ? 1 : 0; }
           return { b: b, cell: cell, wait: k * (80 + 700 * Math.random()), dur: k * (1250 + 450 * Math.random()), bow: (Math.random() - 0.5) * 0.16 };
         });
-        // A few birds, five digits each, fly in a loose V across the open sky above the trees.
-        var dir = Math.random() < 0.5 ? 1 : -1;
-        flock = { x: dir > 0 ? -3 * scene.cw : W + 3 * scene.cw, y: scene.sky * 0.62, v: dir * W * 0.000095, rise: scene.sky * 0.000035 };   // px, and px per ms
-        birds = [];
-        for (var j = 0, nb = scene.cols < 90 ? 3 : 5; j < nb; j++) {
-          var back = Math.ceil(j / 2), side = j % 2 ? 1 : -1;
-          birds.push({
-            dx: -dir * back * scene.cw * (6 + 2 * Math.random()), dy: side * back * scene.ch * (1 + 0.5 * Math.random()),
-            phase: Math.random() * 6.283, rate: 0.011 + 0.004 * Math.random(),
-            d: [0, 1, 2, 3, 4].map(function () { return { bit: Math.random() < 0.5 ? 0 : 1, go: FADE_SPREAD * Math.pow(Math.random(), 1.25) }; })
-          });
-        }
         // one stamp for each digit at the size of the picture
         sprites = [0, 1].map(function (bit) {
           var sp = document.createElement('canvas'), x = sp.getContext('2d');
@@ -988,23 +974,6 @@ body.white .brand:focus-visible { outline-color: var(--bg); }   /* a focus ring 
           f = flyers[i];
           f.q = !f.cell ? 0 : landed ? 1 : ease((t - f.wait) / f.dur);
           if (f.q >= 1) stamp(f.cell, going(f.cell, f.cell.a));
-        }
-        var since = quiet ? 4200 : t - 1200 * k;           // the birds: wings beating as they cross the sky
-        if (since > 0) {
-          var lx = flock.x + flock.v * since, ly = flock.y - flock.rise * since, w, span, beat, bx, by;
-          for (i = 0; i < birds.length; i++) {
-            b = birds[i];
-            beat = Math.sin(since * b.rate + b.phase);
-            bx = lx + b.dx; by = ly + b.dy + 0.3 * scene.ch * Math.sin(since * 0.0019 + b.phase);
-            for (w = 0; w < 5; w++) {
-              span = Math.abs(w - 2);                      // 0 the body, 1 a wing, 2 its tip
-              a = going(b.d[w], 0.92 * Math.min(1, since / 600));
-              if (a <= 0.004) continue;
-              ctx.globalAlpha = a;
-              ctx.drawImage(sprites[b.d[w].bit], Math.round((bx + (w - 2) * scene.cw) * dpr) - 1,
-                            Math.round((by - (span === 0 ? -0.12 : span === 1 ? 0.38 : 0.95) * beat * scene.ch) * dpr) - 1);
-            }
-          }
         }
         ctx.fillStyle = ink; ctx.font = from + 'px ' + family; ctx.textBaseline = 'alphabetic';
         for (i = 0; i < flyers.length; i++) {              // and the ones still on their way
@@ -1150,7 +1119,7 @@ body.white .brand:focus-visible { outline-color: var(--bg); }   /* a focus ring 
     }
     var drawing = false;
     try { drawing = picture.play(after); } catch (err) { drawing = false; }
-    if (drawing) say('The bits gather into pine trees by a river, with a stag on the bank and birds overhead.');
+    if (drawing) say('The bits gather into pine trees by a river, with a stag on the bank.');
     else { body.classList.remove('drawn'); fadeBits(after); }   // no picture on this browser: the bits fade where they stand
   }
 
