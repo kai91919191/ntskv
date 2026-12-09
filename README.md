@@ -36,7 +36,7 @@ Each item in `index.html` is a `<section class="entry">`. Change the title insid
 
 The typeface is Bebas Neue. It has one weight and capitals only, so everything reads in capitals whatever is typed; Japanese falls back to the system's own gothic. Titles are `--title` (1.5 times the text size).
 
-The colours are two dark greens and white: blackened green `--bg` (`#1B2114`) at rest, dark forest moss `--bg-open` (`#252B1E`) while an item is open, and white `--ink` for the text and the wordmark. They are at the top of the `<style>` block. The wordmark `ntskv.png` is white lettering on a transparent background; its worn texture is in the transparency.
+The colours are two dark greens and white: blackened green `--bg` (`#1B2114`) at rest, dark forest moss `--bg-open` (`#252B1E`) while an item is open, and white `--ink` for the text and the wordmark. They are at the top of the `<style>` block, with three lighter strengths of the text colour beside them (`--ink-dim`, `--ink-hover-dim`, `--ink-faint`). The wordmark `ntskv.png` is white lettering on a transparent background; its worn texture is in the transparency. The page draws it in the text colour, so if `--ink` changes the wordmark follows.
 
 The titles sit close, like the lines of one text. `--gap` is the room between them: 0.45rem at most, less on a short screen so that all the titles stay in view, and 0.2rem on touch screens, where every title is already a fingertip tall.
 
@@ -45,3 +45,11 @@ Going down the list each title is a little fainter than the one above: full stre
 The timings sit at the top of the `<script>`: `WEAR_CLICKS` (17), `QUIET` (the pause that makes a click a new press), `FADE_SPREAD`, `FADE_EACH`, `PAGE_FADE` (how long the empty page takes to turn white, and to turn back) and `IDLE_WAIT` (how long an empty page waits for a click before it moves on by itself).
 
 Quick taps on a phone do not zoom the page (`touch-action: manipulation`); pinch zoom still works.
+
+## Temporary: the colour tester
+
+While the colour is being decided, CONTACT holds a small tester under its text. **Previous** and **Next** step the whole page through thirty trial colours; **Darker**, **Base** and **Lighter** give three shades of the one on show. The name and number of the colour are written above the buttons.
+
+It changes the page only in the browser where it is pressed, and nothing is stored: a reload puts the live colour back. Every visitor can see it while it is there.
+
+To take it out once a colour is chosen, remove the three parts marked `TEMPORARY` in `index.html` (a block of styles, the markup inside CONTACT, and the last block of the script) and write the chosen values into `:root` at the top of the `<style>` block.
