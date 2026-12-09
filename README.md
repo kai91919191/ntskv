@@ -1,6 +1,6 @@
 # NTSKV
 
-The NTSKV website: one page, seven titles, one tea stain. Clicking a title opens its text and lightens the background.
+The NTSKV website: one page, seven titles. Clicking a title opens its text and lightens the background.
 
 Live at https://kai91919191.github.io/ntskv/
 
@@ -21,13 +21,10 @@ The titles keep their usual job the whole time. While they rest as hex or bits, 
 
 The hex and bits are worked out from each title when the page loads, so they always match the words, in any language.
 
-The tea stain is the one thing that never changes: it is there under the words, under the hex and the bits, and on the empty page.
-
 ## Files
 
 - `index.html` holds the page, its styles and its script.
 - `ntskv.png` is the wordmark: worn, letterpress-style lettering in white, with a transparent background.
-- `stain.webp` is the tea stain: a ring with a transparent background.
 - `fonts/` holds Bebas Neue (two small files, served from the site itself) and its licence, `OFL.txt`.
 - `favicon.svg` is the browser tab icon.
 
@@ -42,8 +39,6 @@ The colours are two dark reds and white: dried blood `--bg` (`#630D0D`) at rest,
 The titles sit close, like the lines of one text. `--gap` is the room between them: 0.45rem at most, less on a short screen so that all the titles stay in view, and 0.2rem on touch screens, where every title is already a fingertip tall.
 
 Going down the list each title is a little fainter than the one above: full strength at the first, about three quarters at the last, and anything lower fades out towards the bottom edge. That is the mask on `.scroll`; the `0.75` in it sets how light the last title gets.
-
-The tea stain is the `.stain` rule. The ring sits low on the page, beside the last two titles: its left side runs through the end of ABOUT and of CONTACT, and the rest lies in the open space below and to the right. `--stain-x` says how far into the words its left side reaches, `--stain-y` is the height of its centre (midway between the last two titles), `--stain-w` its size (it shrinks on a short screen so the ring is never cut off) and `opacity` its strength. It is laid on with `mix-blend-mode: multiply`, so it shows as a darker ring in whatever red the page is, and the white words stay readable on top of it. To swap the picture, replace `stain.webp` with another ring on a transparent (or pure white) background; a ring that sits differently inside its picture will need the three numbers in `left`, `top` and `--stain-w` adjusted.
 
 The timings sit at the top of the `<script>`: `WEAR_CLICKS` (17), `QUIET` (the pause that makes a click a new press), `FADE_SPREAD`, `FADE_EACH` and `RETURN_WAIT`.
 

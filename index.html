@@ -75,34 +75,12 @@ body.has-open { background: var(--bg-open); }
 .brand canvas { position: absolute; top: 0; right: 0; pointer-events: none; }
 .brand.worn img { visibility: hidden; }
 
-/* The tea stain. The ring sits low on the page, beside the last two titles: its left side runs through
-   the end of ABOUT and of CONTACT, and the rest of it lies in the open space below and to the right.
-   It lies under the words, so they stay readable; it soaks into whatever colour the page is
-   (multiply: a darker ring in the red), so it changes with the page when an item opens; and it
-   is not part of the list, so it is still there when everything else has gone. */
-.stain {
-  --stain-y: calc(var(--top) + (var(--rows) - 1.5) * (var(--row) + var(--gap)) + var(--row) / 2);   /* height of the ring's centre: midway between the last two titles */
-  --stain-x: 2.8rem;       /* how far into the words the ring's left side reaches */
-  /* how wide the picture is: full size where there is room, smaller where the screen is short, so the ring is never cut off */
-  --stain-w: max(7rem, min(11.46rem, (100 * var(--vh) - var(--stain-y) - 0.9rem) / 0.514));
-  position: absolute; z-index: 0;
-  left: calc(var(--gutter) + var(--stain-x) - 0.0669 * var(--stain-w));
-  top: calc(var(--stain-y) - 0.5003 * var(--stain-w));
-  width: var(--stain-w); height: auto;
-  opacity: 1;              /* its strength: on the dark red it darkens the page, and white type reads clearly on top */
-  mix-blend-mode: multiply;
-  pointer-events: none; -webkit-user-select: none; user-select: none;
-  transition: opacity 1.6s ease;
-}
-.stain.wait { opacity: 0; }      /* until its picture has arrived; then it soaks in */
-
 .scroll {
-  position: relative; z-index: 1;   /* the words sit above the stain */
   height: 100%;
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
-  /* The words fade in from the top edge, then grow a little lighter line by line on the way down:
+  /* The words fade in from the top edge, then grow a little fainter line by line on the way down:
      full strength at the first title, about three quarters at the last, and out to nothing at the bottom edge. */
   --fade-from: calc(var(--top) + var(--row) / 2);
   --fade-to: min(calc(var(--top) + (var(--rows) - 1) * (var(--row) + var(--gap)) + var(--row) / 2), 88%);
@@ -199,8 +177,6 @@ body.gone .scroll { overflow: hidden; }
     </button>
   </h1>
 
-  <img class="stain" src="stain.webp" alt="" width="686" height="696" draggable="false" decoding="async">
-
   <main class="scroll">
     <div class="list">
 
@@ -276,15 +252,6 @@ body.gone .scroll { overflow: hidden; }
     return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }
   function say(text) { statusEl.textContent = text; }
-
-  // The tea stain soaks in once its picture has arrived, instead of popping in.
-  var stain = document.querySelector('.stain');
-  if (stain && !stain.complete) {
-    var soak = function () { stain.classList.remove('wait'); };
-    stain.classList.add('wait');
-    stain.addEventListener('load', soak, { once: true });
-    stain.addEventListener('error', soak, { once: true });
-  }
 
   // Focus is only moved for visitors who are driving with the keyboard, so nobody else sees focus rings.
   var keyboard = false;
