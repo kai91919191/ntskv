@@ -11,7 +11,7 @@ Only clicks on the logo (or on the place it was) take the page apart. Clicking t
 1. **Clicks 1 to 17** wear the logo away, right side first, with dust drifting off it.
 2. **The 17th click** also turns the titles into hex: the bytes of their own letters.
 3. **The next click on the same spot** turns them into bits.
-4. **The next** lets the bits go. They leave their lines and gather into a picture made only of 0s and 1s. It is one of four, chosen at random and never the same twice running: pine trees by a river, mountains over a lake, a city by a harbour, or the sun over the sea. The picture stands for a moment and then fades away, bit by bit.
+4. **The next** lets the bits go. They leave their lines and gather into a picture made only of 0s and 1s. It is one of four: pine trees by a river, mountains over a lake, a city by a harbour, or the sun over the sea. They are dealt like cards, all four in a shuffled order before any comes again and never the same twice running; what is left of the deal is kept in the browser (`localStorage`, key `ntskv-pictures`), so a reload does not start it over. The picture stands for a moment and then fades away, bit by bit.
 5. **A click anywhere on the empty page** lets it fade slowly to white.
 6. **A click where the logo was** lets the white fade slowly back to the page's own colour. Then the words re-form, the logo grows back, and the count starts over.
 

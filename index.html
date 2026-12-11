@@ -725,15 +725,37 @@ body.white .brand:focus-visible { outline-color: var(--bg); }   /* a focus ring 
   // ---- 4. The picture: the bits gather into a landscape ---------------------------
   // When the bits are let go they do not simply fade. They leave their lines and take their places
   // in a picture made of nothing but 0s and 1s: pines by a river, mountains over a lake, a city by
-  // a harbour, or the sun over the sea, one of the four at random. The bits of the titles are too
+  // a harbour, or the sun over the sea, the four in a shuffled order. The bits of the titles are too
   // few for it, so the rest grow in around them: the land from the ground up, the water from one
   // side. The picture stands for a moment, the water moving, and then goes bit by bit. It is
   // worked out for the screen it is on, and it is never the same picture twice.
   var picture = (function () {
 
-    // What the picture can be. One is chosen each time, never the same twice running.
+    // What the picture can be.
     var SCENES = ['pine trees by a river', 'mountains over a lake', 'a city by a harbour', 'the sun over the sea'];
-    var lastScene = -1;
+
+    // Which one comes next. They are dealt like cards: all four in a shuffled order before any comes
+    // again, and never the same twice running. What is left of the deal is kept on this device, so a
+    // reload does not start it over (plain chance could show the same two many times in a row).
+    var deal = { left: [], last: -1 };
+    function nextScene() {
+      var KEY = 'ntskv-pictures', i, j, t, n = SCENES.length;
+      try {
+        var kept = JSON.parse(localStorage.getItem(KEY) || 'null');
+        if (kept && Array.isArray(kept.left)) {
+          deal.left = kept.left.filter(function (v, k, all) { return v === Math.floor(v) && v >= 0 && v < n && all.indexOf(v) === k; });
+          deal.last = kept.last === Math.floor(kept.last) && kept.last >= 0 && kept.last < n ? kept.last : -1;
+        }
+      } catch (err) {}                                     // nothing can be kept here: the deal lasts as long as the page
+      if (!deal.left.length) {
+        for (i = 0; i < n; i++) deal.left.push(i);
+        for (i = n - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); t = deal.left[i]; deal.left[i] = deal.left[j]; deal.left[j] = t; }
+        if (deal.left[0] === deal.last) { j = 1 + Math.floor(Math.random() * (n - 1)); t = deal.left[0]; deal.left[0] = deal.left[j]; deal.left[j] = t; }
+      }
+      deal.last = deal.left.shift();
+      try { localStorage.setItem(KEY, JSON.stringify(deal)); } catch (err) {}
+      return deal.last;
+    }
 
     // The scene on a grid of digits: { cols, cw, ch, cells, run }. Each cell has c, r (column, row),
     // x, y (its corner on the screen), bit, a (its strength) and kind: 1 something far and faint,
@@ -963,9 +985,7 @@ body.white .brand:focus-visible { outline-color: var(--bg); }   /* a focus ring 
 
       // 2. The picture for this screen, and who goes where.
       var size = Math.round(0.58 * parseFloat(getComputedStyle(document.documentElement).fontSize));   // the digits of the picture: small, but still read as 0 and 1
-      var which = Math.floor(Math.random() * SCENES.length);
-      if (which === lastScene) which = (which + 1 + Math.floor(Math.random() * (SCENES.length - 1))) % SCENES.length;   // not the one just seen
-      lastScene = which;
+      var which = nextScene();
       var told = 'The bits gather into ' + SCENES[which] + '.';
       var seed = (Math.random() * 4294967296) >>> 0;
       var k = PICTURE_GROW / 2600;                         // the moments below are written for 2.6 s and stretch with the setting
