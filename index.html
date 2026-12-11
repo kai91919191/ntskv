@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ja">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -145,7 +145,22 @@ body.white .brand:focus-visible { outline-color: var(--bg); }   /* a focus ring 
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* What the items hold. Everything is in the one typeface and size, so a name and the line under it
+/* The text is Japanese. Bebas Neue has no kana or kanji, so those are set in the reader's own gothic, smaller than
+   the capitals and with more room between the lines. Latin words among them stay in Bebas Neue, enlarged a little
+   ('Bebas Neue JA', the same file) so that their capitals stand as tall as the kanji beside them. */
+@font-face {
+  font-family: 'Bebas Neue JA'; font-style: normal; font-weight: 400; font-display: swap;
+  src: url(fonts/bebas-neue-latin.woff2) format('woff2'); size-adjust: 128%;
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+.panel:lang(ja) {
+  font-family: 'Bebas Neue JA', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Noto Sans JP', 'Noto Sans CJK JP', sans-serif;
+  font-size: 0.7rem; font-weight: 500; line-height: 1.65; letter-spacing: 0.04em;
+  line-break: strict; word-break: auto-phrase; text-autospace: normal;
+}
+.panel:lang(ja) p, .panel:lang(ja) .facts { max-width: 26em; }
+
+/* What the items hold. Everything is in the one size, so a name and the line under it
    are told apart by strength: the name at full strength, its line resting like a closed title. */
 .panel h3 { margin: 0; padding: 0.3em 0 0; font: inherit; }
 .panel h3 + p { padding-top: 0; }
@@ -153,16 +168,16 @@ body.white .brand:focus-visible { outline-color: var(--bg); }   /* a focus ring 
 /* A picture that is still to come: a flat block of the text colour, a third strong, with its words on it. */
 .ph {
   display: grid; place-items: center; box-sizing: border-box;
-  width: min(100%, 11em); aspect-ratio: 3 / 2; margin: 0.1em 0 0.7em; padding: 0.4em;
+  width: min(100%, 15em); aspect-ratio: 3 / 2; margin: 0.2em 0 0.8em; padding: 0.4em;
   background: var(--ink-faint); text-align: center;
 }
-.ph.mark { width: 5.5em; aspect-ratio: 1; }               /* a logo */
+.ph.mark { width: 7.5em; aspect-ratio: 1; }               /* a logo */
 /* Company facts: a resting label, then the fact. */
 .facts { display: grid; grid-template-columns: auto 1fr; gap: 0 1em; margin: 0; padding: 0.3em 0 0.7em; max-width: 46ch; }
 .facts dt { color: var(--ink-dim); }
 .facts dd { margin: 0; }
 /* The form: three lines to write on and one word to send it. */
-.form { display: grid; gap: 0.5em; max-width: 20em; padding: 0.3em 0 0; }
+.form { display: grid; gap: 0.6em; max-width: 24em; padding: 0.3em 0 0; }
 .form label { display: grid; color: var(--ink-dim); }
 .form input, .form textarea {
   -webkit-appearance: none; appearance: none; box-sizing: border-box; display: block; width: 100%;
@@ -185,7 +200,7 @@ body.white .brand:focus-visible { outline-color: var(--bg); }   /* a focus ring 
 /* TEMPORARY: colour tester, inside CONTACT. It has three parts, each marked TEMPORARY: these styles,
    the markup in CONTACT and a block at the end of the script. Remove all three once the colour is chosen. */
 .try[hidden] { display: none; }
-.try { padding-bottom: 0.7em; }
+.try { padding-bottom: 0.7em; font-family: 'Bebas Neue', 'Arial Narrow', sans-serif; font-size: 1rem; font-weight: 400; line-height: 1.2; letter-spacing: 0.03em; }
 .try + .form { margin-top: 0.9em; }                      /* a breath between the tester and the form */
 .try p { padding-bottom: 0.2em; }
 .try-dim { color: var(--ink-dim); }
@@ -223,31 +238,31 @@ body.white .brand:focus-visible { outline-color: var(--bg); }   /* a focus ring 
         <h2><button type="button" class="title" aria-expanded="false" aria-controls="p1">SERVICES</button></h2>
         <div class="panel" id="p1"><div>
           <h3>Kiminokaze</h3>
-          <p class="quiet">[One line on what it is.]</p>
-          <h3>Consulting and web design</h3>
-          <p class="quiet">Business consulting. Web design from a UI and UX point of view.</p>
-          <h3>Moguu <span class="quiet">on hiatus</span></h3>
-          <div class="ph mark" role="img" aria-label="The Moguu logo will go here">[Logo]</div>
-          <p class="quiet">An app that filled empty restaurant tables. We could not raise the funding for it, so it rests for now.</p>
+          <p class="quiet">[ここに一行の説明が入ります]</p>
+          <h3>コンサルティング・Webデザイン</h3>
+          <p class="quiet">事業のコンサルティングと、UI/UXの視点から考えるWebデザイン。</p>
+          <h3>Moguu <span class="quiet">休止中</span></h3>
+          <div class="ph mark" role="img" aria-label="Moguuのロゴが入ります">[ロゴ]</div>
+          <p class="quiet">飲食店の空席を埋めるサービス。資金を調達できず、いまは休止しています。</p>
         </div></div>
       </section>
 
       <section class="entry">
         <h2><button type="button" class="title" aria-expanded="false" aria-controls="p2">PRINCIPLES</button></h2>
         <div class="panel" id="p2"><div>
-          <p>From 0 to 10. We make things that have never really been tried, rather than things that simply make money.</p>
-          <p>We aim for creativity. We treat life as a game. We make things fun.</p>
+          <p>0から10をつくるのが専門です。儲かるかどうかより、まだ誰も本気で試していないものをつくります。</p>
+          <p>創造性を追い求めます。人生はゲーム。なんでも面白くします。</p>
         </div></div>
       </section>
 
       <section class="entry">
         <h2><button type="button" class="title" aria-expanded="false" aria-controls="p3">HISTORY</button></h2>
         <div class="panel" id="p3"><div>
-          <p>Kai Kawatsuna, the founder, built a fragrance company.</p>
-          <div class="ph" role="img" aria-label="A greyed-out picture of the fragrance company will go here. On it: I sold it.">I sold it.</div>
-          <p>Then he started Moguu. It could not get funding, and it failed.</p>
-          <p>Since then, consulting and web design for other companies.</p>
-          <p>Now, Kiminokaze.</p>
+          <p>創業者のKai Kawatsunaは、フレグランスの会社をつくりました。</p>
+          <div class="ph" role="img" aria-label="フレグランスの会社の写真がグレーで入ります。「売却しました。」">売却しました。</div>
+          <p>次にMoguuを始めました。資金を調達できず、失敗しました。</p>
+          <p>その後は、他社のコンサルティングやWebデザインの仕事をしています。</p>
+          <p>そしていま、Kiminokaze。</p>
         </div></div>
       </section>
 
@@ -260,11 +275,11 @@ body.white .brand:focus-visible { outline-color: var(--bg); }   /* a focus ring 
         <h2><button type="button" class="title" aria-expanded="false" aria-controls="p5">ABOUT</button></h2>
         <div class="panel" id="p5"><div>
           <dl class="facts">
-            <dt>Company</dt><dd>NTSKV <span lang="ja">(株式会社んつく)</span></dd>
-            <dt>Founder</dt><dd>Kai Kawatsuna</dd>
-            <dt>Founded</dt><dd>2024</dd>
-            <dt>Based in</dt><dd>Tokyo, Japan</dd>
-            <dt>Work</dt><dd>New ventures, consulting, web design</dd>
+            <dt>会社名</dt><dd>株式会社んつく（NTSKV）</dd>
+            <dt>代表</dt><dd>Kai Kawatsuna</dd>
+            <dt>設立</dt><dd>2024年</dd>
+            <dt>所在地</dt><dd>東京都</dd>
+            <dt>事業内容</dt><dd>新規事業、コンサルティング、Webデザイン</dd>
           </dl>
         </div></div>
       </section>
@@ -274,7 +289,7 @@ body.white .brand:focus-visible { outline-color: var(--bg); }   /* a focus ring 
         <div class="panel" id="p6"><div>
           <!-- TEMPORARY: colour tester. Steps the whole page through the trial colours. Remove with its styles and its script.
                It sits above the contact form while it is here, so its buttons stay in reach on a phone. -->
-          <div class="try" id="try" hidden>
+          <div class="try" id="try" lang="en" hidden>
             <p aria-live="polite"><span class="try-dim" id="try-count">Colour 1/75</span><br><span id="try-name">Blackened green</span></p>
             <div class="try-row">
               <button type="button" class="try-b" data-try="-1">‹ Previous</button>
@@ -294,11 +309,11 @@ body.white .brand:focus-visible { outline-color: var(--bg); }   /* a focus ring 
             </div>
           </div>
           <form class="form" id="contact" novalidate>
-            <label>Name <input type="text" name="name" autocomplete="name"></label>
-            <label>Email <input type="email" name="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false"></label>
-            <label>Message <textarea name="message" rows="3"></textarea></label>
-            <button type="submit" disabled>Send</button>
-            <p class="quiet" id="contact-note" role="status">[The form is not connected yet.]</p>
+            <label>お名前 <input type="text" name="name" autocomplete="name"></label>
+            <label>メールアドレス <input type="email" name="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false"></label>
+            <label>お問い合わせ内容 <textarea name="message" rows="3"></textarea></label>
+            <button type="submit" disabled>送信</button>
+            <p class="quiet" id="contact-note" role="status">[準備中：まだ送信できません]</p>
           </form>
         </div></div>
       </section>
@@ -306,7 +321,7 @@ body.white .brand:focus-visible { outline-color: var(--bg); }   /* a focus ring 
     </div>
   </main>
 
-  <p class="sr-only" id="status" role="status" aria-live="polite"></p>
+  <p class="sr-only" id="status" lang="en" role="status" aria-live="polite"></p>
 </div>
 
 <script>
@@ -1361,10 +1376,10 @@ body.white .brand:focus-visible { outline-color: var(--bg); }   /* a focus ring 
       e.preventDefault();
       if (!CONTACT_TO) return;
       var f = form.elements, name = f['name'].value.trim(), mail = f['email'].value.trim(), text = f['message'].value.trim();
-      if (!name || !mail || !text) { note.textContent = 'Please fill in all three.'; return; }
-      location.href = 'mailto:' + CONTACT_TO + '?subject=' + encodeURIComponent('NTSKV: a message from ' + name)
+      if (!name || !mail || !text) { note.textContent = 'お名前・メールアドレス・お問い合わせ内容をすべてご記入ください。'; return; }
+      location.href = 'mailto:' + CONTACT_TO + '?subject=' + encodeURIComponent('NTSKV お問い合わせ（' + name + '）')
                     + '&body=' + encodeURIComponent(text + '\n\n' + name + '\n' + mail);
-      note.textContent = 'Your mail program should open now, with the message ready to send.';
+      note.textContent = 'メールアプリが開きます。そのまま送信してください。';
     });
   })();
 

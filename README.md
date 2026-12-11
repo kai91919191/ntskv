@@ -49,7 +49,9 @@ Text in square brackets is still to be written. EGO is empty on purpose.
 
 The form in CONTACT has nowhere of its own to send to: the site is plain files, with no server behind it. Until an address is given it stays shut and says so. To connect it, write the address into `CONTACT_TO` in the script (section 6). Send then opens the visitor's own mail program with the message ready, addressed to that address. For a form that sends from the page itself, a form service is needed instead.
 
-The typeface is Bebas Neue. It has one weight and capitals only, so everything reads in capitals whatever is typed; Japanese falls back to the system's own gothic. Titles are `--title` (1.5 times the text size).
+The typeface is Bebas Neue. It has one weight and capitals only, so everything Latin reads in capitals whatever is typed. Titles are `--title` (1.5 times the text size).
+
+The titles are English; the text under them is Japanese (`<html lang="ja">`). Bebas Neue has no kana or kanji, so those are set in the reader's own gothic (Hiragino on Apple devices, Yu Gothic on Windows, Noto Sans on Android) at 0.7 of the text size, with more room between the lines. Latin words inside the Japanese stay in Bebas Neue, enlarged a little so their capitals stand as tall as the kanji. That is the `.panel:lang(ja)` rule.
 
 The colours are two dark greens and white: blackened green `--bg` (`#1B2114`) at rest, dark forest moss `--bg-open` (`#252B1E`) while an item is open, and white `--ink` for the text and the wordmark. They are at the top of the `<style>` block, with three lighter strengths of the text colour beside them (`--ink-dim`, `--ink-hover-dim`, `--ink-faint`). The wordmark `ntskv.png` is white lettering on a transparent background; its worn texture is in the transparency. The page draws it in the text colour, so if `--ink` changes the wordmark follows.
 
