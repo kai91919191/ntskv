@@ -30,7 +30,7 @@
   --ink-faint: rgba(255, 255, 255, 0.3);
   --gutter: 0.75rem;
   --top: max(22vh, 5.4rem);  /* where the first line sits */
-  --rows: 7;                 /* how many titles there are */
+  --rows: 6;                 /* how many titles there are */
   --title: 1.5rem;           /* size of the titles; the text under them is 1rem */
   --row: var(--title);       /* height of one title line */
   --vh: 1vh;
@@ -145,10 +145,48 @@ body.white .brand:focus-visible { outline-color: var(--bg); }   /* a focus ring 
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
+/* What the items hold. Everything is in the one typeface and size, so a name and the line under it
+   are told apart by strength: the name at full strength, its line resting like a closed title. */
+.panel h3 { margin: 0; padding: 0.3em 0 0; font: inherit; }
+.panel h3 + p { padding-top: 0; }
+.panel .quiet { color: var(--ink-dim); }
+/* A picture that is still to come: a flat block of the text colour, a third strong, with its words on it. */
+.ph {
+  display: grid; place-items: center; box-sizing: border-box;
+  width: min(100%, 11em); aspect-ratio: 3 / 2; margin: 0.1em 0 0.7em; padding: 0.4em;
+  background: var(--ink-faint); text-align: center;
+}
+.ph.mark { width: 5.5em; aspect-ratio: 1; }               /* a logo */
+/* Company facts: a resting label, then the fact. */
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 0 1em; margin: 0; padding: 0.3em 0 0.7em; max-width: 46ch; }
+.facts dt { color: var(--ink-dim); }
+.facts dd { margin: 0; }
+/* The form: three lines to write on and one word to send it. */
+.form { display: grid; gap: 0.5em; max-width: 20em; padding: 0.3em 0 0; }
+.form label { display: grid; color: var(--ink-dim); }
+.form input, .form textarea {
+  -webkit-appearance: none; appearance: none; box-sizing: border-box; display: block; width: 100%;
+  margin: 0; padding: 0.1em 0 0.15em; border: 0; border-bottom: 1px solid var(--ink-dim); border-radius: 0;
+  background: none; color: var(--ink); font: inherit; letter-spacing: inherit;
+}
+.form textarea { min-height: 3.9em; resize: vertical; }
+.form input:focus, .form textarea:focus { outline: none; border-bottom: 2px solid var(--ink); padding-bottom: calc(0.15em - 1px); }
+.form button {
+  -webkit-appearance: none; appearance: none; justify-self: start;
+  background: none; border: 0; margin: 0; padding: 0;
+  font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  min-width: 44px; min-height: 44px; text-align: left;
+}
+.form button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.form button[disabled] { color: var(--ink-dim); cursor: default; }
+.form p { padding-top: 0; }
+
 /* TEMPORARY: colour tester, inside CONTACT. It has three parts, each marked TEMPORARY: these styles,
    the markup in CONTACT and a block at the end of the script. Remove all three once the colour is chosen. */
 .try[hidden] { display: none; }
 .try { padding-bottom: 0.7em; }
+.try + .form { margin-top: 0.9em; }                      /* a breath between the tester and the form */
 .try p { padding-bottom: 0.2em; }
 .try-dim { color: var(--ink-dim); }
 .try-row { display: flex; flex-wrap: wrap; column-gap: 1.2em; }
@@ -183,38 +221,59 @@ body.white .brand:focus-visible { outline-color: var(--bg); }   /* a focus ring 
 
       <section class="entry">
         <h2><button type="button" class="title" aria-expanded="false" aria-controls="p1">SERVICES</button></h2>
-        <div class="panel" id="p1"><div><p>[Name what you offer, one line for each thing.]</p></div></div>
+        <div class="panel" id="p1"><div>
+          <h3>Kiminokaze</h3>
+          <p class="quiet">[One line on what it is.]</p>
+          <h3>Consulting and web design</h3>
+          <p class="quiet">Business consulting. Web design from a UI and UX point of view.</p>
+          <h3>Moguu <span class="quiet">on hiatus</span></h3>
+          <div class="ph mark" role="img" aria-label="The Moguu logo will go here">[Logo]</div>
+          <p class="quiet">An app that filled empty restaurant tables. We could not raise the funding for it, so it rests for now.</p>
+        </div></div>
       </section>
 
       <section class="entry">
         <h2><button type="button" class="title" aria-expanded="false" aria-controls="p2">PRINCIPLES</button></h2>
-        <div class="panel" id="p2"><div><p>[The convictions you work by, stated plainly, and the reason behind each.]</p></div></div>
+        <div class="panel" id="p2"><div>
+          <p>From 0 to 10. We make things that have never really been tried, rather than things that simply make money.</p>
+          <p>We aim for creativity. We treat life as a game. We make things fun.</p>
+        </div></div>
       </section>
 
       <section class="entry">
         <h2><button type="button" class="title" aria-expanded="false" aria-controls="p3">HISTORY</button></h2>
-        <div class="panel" id="p3"><div><p>[Where NTSKV began and what has happened since, year by year.]</p></div></div>
+        <div class="panel" id="p3"><div>
+          <p>Kai Kawatsuna, the founder, built a fragrance company.</p>
+          <div class="ph" role="img" aria-label="A greyed-out picture of the fragrance company will go here. On it: I sold it.">I sold it.</div>
+          <p>Then he started Moguu. It could not get funding, and it failed.</p>
+          <p>Since then, consulting and web design for other companies.</p>
+          <p>Now, Kiminokaze.</p>
+        </div></div>
       </section>
 
       <section class="entry">
         <h2><button type="button" class="title" aria-expanded="false" aria-controls="p4">EGO</button></h2>
-        <div class="panel" id="p4"><div><p>[What EGO means at NTSKV, in your own words.]</p></div></div>
+        <div class="panel" id="p4"><div></div></div>
       </section>
 
       <section class="entry">
-        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p5">JOBS</button></h2>
-        <div class="panel" id="p5"><div><p>[Open roles, or how to ask about working with NTSKV.]</p></div></div>
+        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p5">ABOUT</button></h2>
+        <div class="panel" id="p5"><div>
+          <dl class="facts">
+            <dt>Company</dt><dd>NTSKV <span lang="ja">(株式会社んつく)</span></dd>
+            <dt>Founder</dt><dd>Kai Kawatsuna</dd>
+            <dt>Founded</dt><dd>2024</dd>
+            <dt>Based in</dt><dd>Tokyo, Japan</dd>
+            <dt>Work</dt><dd>New ventures, consulting, web design</dd>
+          </dl>
+        </div></div>
       </section>
 
       <section class="entry">
-        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p6">ABOUT</button></h2>
-        <div class="panel" id="p6"><div><p>[Say what NTSKV is and who is behind it, in two or three sentences.]</p></div></div>
-      </section>
-
-      <section class="entry">
-        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p7">CONTACT</button></h2>
-        <div class="panel" id="p7"><div><p>[Email address, links, and who answers.]</p>
-          <!-- TEMPORARY: colour tester. Steps the whole page through the trial colours. Remove with its styles and its script. -->
+        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p6">CONTACT</button></h2>
+        <div class="panel" id="p6"><div>
+          <!-- TEMPORARY: colour tester. Steps the whole page through the trial colours. Remove with its styles and its script.
+               It sits above the contact form while it is here, so its buttons stay in reach on a phone. -->
           <div class="try" id="try" hidden>
             <p aria-live="polite"><span class="try-dim" id="try-count">Colour 1/75</span><br><span id="try-name">Blackened green</span></p>
             <div class="try-row">
@@ -234,6 +293,13 @@ body.white .brand:focus-visible { outline-color: var(--bg); }   /* a focus ring 
               <button type="button" class="try-b" data-picture="3">Sea</button>
             </div>
           </div>
+          <form class="form" id="contact" novalidate>
+            <label>Name <input type="text" name="name" autocomplete="name"></label>
+            <label>Email <input type="email" name="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false"></label>
+            <label>Message <textarea name="message" rows="3"></textarea></label>
+            <button type="submit" disabled>Send</button>
+            <p class="quiet" id="contact-note" role="status">[The form is not connected yet.]</p>
+          </form>
         </div></div>
       </section>
 
@@ -1280,6 +1346,27 @@ body.white .brand:focus-visible { outline-color: var(--bg); }   /* a focus ring 
       if (pressed) dissolve();
     }
   }, true);
+
+  // ---- 6. The contact form --------------------------------------------------------
+  // A page like this has nowhere of its own to send a form, so it hands the message to the
+  // visitor's mail program, addressed to CONTACT_TO. Until an address is set here the form stays
+  // shut and says so.
+  var CONTACT_TO = '';
+  (function () {
+    var form = document.getElementById('contact');
+    if (!form) return;
+    var send = form.querySelector('button'), note = document.getElementById('contact-note');
+    if (CONTACT_TO) { send.disabled = false; note.textContent = ''; }
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!CONTACT_TO) return;
+      var f = form.elements, name = f['name'].value.trim(), mail = f['email'].value.trim(), text = f['message'].value.trim();
+      if (!name || !mail || !text) { note.textContent = 'Please fill in all three.'; return; }
+      location.href = 'mailto:' + CONTACT_TO + '?subject=' + encodeURIComponent('NTSKV: a message from ' + name)
+                    + '&body=' + encodeURIComponent(text + '\n\n' + name + '\n' + mail);
+      note.textContent = 'Your mail program should open now, with the message ready to send.';
+    });
+  })();
 
   // ---- TEMPORARY: colour tester (the buttons inside CONTACT) -----------------------
   // Steps the whole page through the trial colours, the same ones as in the colour lab and under

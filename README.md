@@ -1,6 +1,6 @@
 # NTSKV
 
-The NTSKV website: one page, seven titles. Clicking a title opens its text and lightens the background.
+The NTSKV website: one page, six titles (SERVICES, PRINCIPLES, HISTORY, EGO, ABOUT, CONTACT). Clicking a title opens its text and lightens the background.
 
 Live at https://kai91919191.github.io/ntskv/
 
@@ -34,7 +34,20 @@ The picture is worked out for the screen it is shown on, and it is drawn afresh 
 
 ## Editing
 
-Each item in `index.html` is a `<section class="entry">`. Change the title inside the `<button>` and the text inside the `<p>`. To add an item, copy a whole section, give its panel a new `id` (and match it in `aria-controls`), and change `--rows` at the top of the `<style>` block to the new number of titles.
+Each item in `index.html` is a `<section class="entry">`. Change the title inside the `<button>` and the text inside the panel under it. To add an item, copy a whole section, give its panel a new `id` (and match it in `aria-controls`), and change `--rows` at the top of the `<style>` block to the new number of titles.
+
+Inside a panel there are four kinds of thing:
+
+- `<p>` is a line of text. With `class="quiet"` it rests at the strength of a closed title.
+- `<h3>` is a name with its line under it (the services).
+- `<div class="ph">` is a grey block standing in for a picture that is still to come; `class="ph mark"` is the smaller square for a logo. To put the real picture in, replace the block with an `<img>`.
+- `<dl class="facts">` is the list of company facts in ABOUT.
+
+Text in square brackets is still to be written. EGO is empty on purpose.
+
+## The contact form
+
+The form in CONTACT has nowhere of its own to send to: the site is plain files, with no server behind it. Until an address is given it stays shut and says so. To connect it, write the address into `CONTACT_TO` in the script (section 6). Send then opens the visitor's own mail program with the message ready, addressed to that address. For a form that sends from the page itself, a form service is needed instead.
 
 The typeface is Bebas Neue. It has one weight and capitals only, so everything reads in capitals whatever is typed; Japanese falls back to the system's own gothic. Titles are `--title` (1.5 times the text size).
 
@@ -50,7 +63,7 @@ Quick taps on a phone do not zoom the page (`touch-action: manipulation`); pinch
 
 ## Temporary: the colour tester
 
-While the colour is being decided, CONTACT holds a small tester under its text. **Previous** and **Next** step the whole page through seventy-five trial colours; **Darker**, **Base** and **Lighter** give three shades of the one on show. The name and number of the colour are written above the buttons. A last row, **Forest**, **Mountain**, **City** and **Sea**, shows one of the four pictures of the ending at once, without wearing the logo away first, and then puts the page back.
+While the colour is being decided, CONTACT holds a small tester above its form. **Previous** and **Next** step the whole page through seventy-five trial colours; **Darker**, **Base** and **Lighter** give three shades of the one on show. The name and number of the colour are written above the buttons. A last row, **Forest**, **Mountain**, **City** and **Sea**, shows one of the four pictures of the ending at once, without wearing the logo away first, and then puts the page back.
 
 It changes the page only in the browser where it is pressed, and nothing is stored: a reload puts the live colour back. Every visitor can see it while it is there.
 
