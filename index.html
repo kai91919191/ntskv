@@ -722,21 +722,28 @@ body.white .brand:focus-visible { outline-color: var(--bg); }   /* a focus ring 
     }, done);
   }
 
-  // ---- 4. The picture: the bits gather into pines by a river ----------------------
+  // ---- 4. The picture: the bits gather into a landscape ---------------------------
   // When the bits are let go they do not simply fade. They leave their lines and take their places
-  // in a picture made of nothing but 0s and 1s. The bits of the titles are too few for it, so the
-  // rest grow in around them: the trees from the ground up, the river from one side. The picture
-  // stands for a moment, the river running, and then goes bit by bit. It is worked out for the
-  // screen it is on, and it is a different forest every time.
+  // in a picture made of nothing but 0s and 1s: pines by a river, mountains over a lake, a city by
+  // a harbour, or the sun over the sea, one of the four at random. The bits of the titles are too
+  // few for it, so the rest grow in around them: the land from the ground up, the water from one
+  // side. The picture stands for a moment, the water moving, and then goes bit by bit. It is
+  // worked out for the screen it is on, and it is never the same picture twice.
   var picture = (function () {
 
-    // The scene on a grid of digits: { cols, cw, ch, cells }. Each cell has c, r (column, row),
-    // x, y (its corner on the screen), bit, a (its strength) and kind: 1 far tree, 2 near tree,
-    // 3 the bank, 4 water. Trees also carry up (rows above the bank); water carries d (0 at the
-    // bank, 1 at the bottom of the screen) and m (1 where a tree is mirrored).
-    function makeScene(W, H, size, seed) {
+    // What the picture can be. One is chosen each time, never the same twice running.
+    var SCENES = ['pine trees by a river', 'mountains over a lake', 'a city by a harbour', 'the sun over the sea'];
+    var lastScene = -1;
+
+    // The scene on a grid of digits: { cols, cw, ch, cells, run }. Each cell has c, r (column, row),
+    // x, y (its corner on the screen), bit, a (its strength) and kind: 1 something far and faint,
+    // 2 something near, 3 the line where the land meets the water, 4 water. What stands on the land
+    // also carries up (rows above that line); water carries d (0 at the line, 1 at the bottom of the
+    // screen) and m (1 where something near is mirrored). A cell with own keeps its own bit: in the
+    // city a lit window is a 1 and a dark one a 0. run is how fast the water moves.
+    function makeScene(W, H, size, seed, which) {
       var s = seed >>> 0;
-      function rnd() {                                     // a small seeded generator, so one seed is always one forest
+      function rnd() {                                     // a small seeded generator, so one seed is always one picture
         s = (s + 0x6D2B79F5) | 0;
         var t = Math.imul(s ^ (s >>> 15), 1 | s);
         t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
@@ -747,62 +754,159 @@ body.white .brand:focus-visible { outline-color: var(--bg); }   /* a focus ring 
       var cols = Math.floor(W / cw), rows = Math.floor(H / ch);
       var ox = (W - cols * cw) / 2, oy = (H - rows * ch) / 2;
       var n = cols * rows;
-      var kind = new Uint8Array(n), a = new Float32Array(n), up = new Float32Array(n);
-      var ground = Math.round(rows * (H >= W ? 0.60 : 0.64));   // the row of the bank
+      var kind = new Uint8Array(n), a = new Float32Array(n), up = new Float32Array(n), own = new Uint8Array(n);
+      var ground = Math.round(rows * ([0.60, 0.58, 0.62, 0.46][which] + (H >= W ? 0 : 0.04)));   // the row of the line; the sea has the most water
       var gy = ground * ch;
+      var mirror = [1.3, 1.1, 1.3, 0.4][which];            // a reflection lies shorter than the thing stands; on the open sea it lies long
       var i, c, r;
 
-      // One pine: tiers that widen towards the ground, and a short trunk under them.
-      function pine(cx, h, k, strength) {
-        var bw = h * (0.2 + 0.07 * rnd()), tiers = Math.max(3, Math.round(h / (ch * 6.5))), phase = rnd();   // slim or full
-        var r0 = Math.max(0, Math.floor((gy - h) / ch));
-        var c0 = Math.max(0, Math.floor((cx - bw) / cw) - 2), c1 = Math.min(cols - 1, Math.ceil((cx + bw) / cw) + 2);
-        for (var r = r0; r < ground; r++) {
-          var t = ((r + 0.5) * ch - (gy - h)) / h;         // 0 at the tip, 1 on the ground
-          if (t < 0) continue;
-          var u = (t * tiers + phase) % 1;
-          var hw = t < 0.9 ? bw * (t / 0.9) * (0.42 + 0.58 * u) + cw * 0.5 : Math.max(cw * 0.75, bw * 0.09);
-          for (var c = c0; c <= c1; c++) {
-            var dx = Math.abs((c + 0.5) * cw - cx), i = r * cols + c;
-            if (dx > hw + cw * 1.15) continue;
-            if (dx > hw) { if (kind[i] && kind[i] <= k) { kind[i] = 0; a[i] = 0; } continue; }   // a dark edge, so a tree stands clear of what is behind it
-            if (t < 0.9 && rnd() < 0.06) continue;         // a gap between the needles
-            kind[i] = k; a[i] = strength * (0.82 + 0.18 * rnd()); up[i] = ground - r;
+      function put(r, c, k, strength) {
+        if (r < 0 || r >= ground || c < 0 || c >= cols) return;
+        var i = r * cols + c;
+        kind[i] = k; a[i] = strength; up[i] = ground - r; own[i] = 0;
+      }
+      function wipe(r, c, k) {                             // a dark edge, so a thing stands clear of what is behind it
+        if (r < 0 || r >= ground || c < 0 || c >= cols) return;
+        var i = r * cols + c;
+        if (kind[i] && kind[i] <= k) { kind[i] = 0; a[i] = 0; own[i] = 0; }
+      }
+
+      if (which === 0) {                                   // ---- pines by a river
+        // One pine: tiers that widen towards the ground, and a short trunk under them.
+        var pine = function (cx, h, k, strength) {
+          var bw = h * (0.2 + 0.07 * rnd()), tiers = Math.max(3, Math.round(h / (ch * 6.5))), phase = rnd();   // slim or full
+          var r0 = Math.max(0, Math.floor((gy - h) / ch));
+          var c0 = Math.max(0, Math.floor((cx - bw) / cw) - 2), c1 = Math.min(cols - 1, Math.ceil((cx + bw) / cw) + 2);
+          for (var r = r0; r < ground; r++) {
+            var t = ((r + 0.5) * ch - (gy - h)) / h;       // 0 at the tip, 1 on the ground
+            if (t < 0) continue;
+            var u = (t * tiers + phase) % 1;
+            var hw = t < 0.9 ? bw * (t / 0.9) * (0.42 + 0.58 * u) + cw * 0.5 : Math.max(cw * 0.75, bw * 0.09);
+            for (var c = c0; c <= c1; c++) {
+              var dx = Math.abs((c + 0.5) * cw - cx);
+              if (dx > hw + cw * 1.15) continue;
+              if (dx > hw) { wipe(r, c, k); continue; }
+              if (t < 0.9 && rnd() < 0.06) continue;       // a gap between the needles
+              put(r, c, k, strength * (0.82 + 0.18 * rnd()));
+            }
+          }
+        };
+        var tall = Math.min(gy * 0.66, W * 0.9);
+        var trees = [], near = [];
+        var nFar = Math.max(5, Math.round(W / (tall * 0.2)));       // far trees: smaller, fainter, close together
+        for (i = 0; i < nFar; i++) trees.push({ x: (i + 0.15 + 0.7 * rnd()) / nFar * W, h: tall * (0.3 + 0.22 * rnd()), k: 1, a: 0.4 });
+        var nNear = Math.max(3, Math.round(W / (tall * 0.36)));     // near trees: tall, at full strength, the tallest in front
+        for (i = 0; i < nNear; i++) near.push({ x: (i + 0.2 + 0.6 * rnd()) / nNear * W, h: tall * (0.52 + 0.48 * rnd()), k: 2, a: 1 });
+        near.sort(function (p, q) { return p.h - q.h; });
+        trees.concat(near).forEach(function (t) { pine(t.x - ox, t.h, t.k, t.a); });
+
+      } else if (which === 1) {                            // ---- mountains over a lake
+        // The far range: a soft line of hills, thinning into haze towards the water.
+        var summits = [], nS = 5 + Math.floor(rnd() * 3), far = gy * 0.36;
+        for (i = 0; i <= nS; i++) summits.push(far * (0.35 + 0.65 * rnd()));
+        for (c = 0; c < cols; c++) {
+          var u = c / Math.max(1, cols - 1) * nS, k0 = Math.min(nS - 1, Math.floor(u)), f = (1 - Math.cos(Math.PI * (u - k0))) / 2;
+          var hFar = summits[k0] + (summits[k0 + 1] - summits[k0]) * f + ch * 0.8 * (rnd() - 0.5);
+          for (r = Math.max(0, Math.round((gy - hFar) / ch)); r < ground; r++) {
+            if (rnd() < 0.4 + 0.6 * (gy - (r + 0.5) * ch) / hFar) put(r, c, 1, 0.38);
+          }
+        }
+        // The mountain: a summit and a lower shoulder, lit from the left, its right flank in shade.
+        var top = Math.min(gy * 0.74, W * 1.1) * (0.85 + 0.15 * rnd());
+        var x0 = W * (0.3 + 0.4 * rnd()), half = top * (0.95 + 0.45 * rnd());
+        var side = x0 < W / 2 ? 1 : -1;                    // the shoulder is on the roomier side
+        var top1 = top * (0.48 + 0.2 * rnd()), x1 = x0 + side * half * (0.7 + 0.25 * rnd()), half1 = top1 * (1.1 + 0.5 * rnd());
+        var lean = [];
+        for (r = 0; r < rows; r++) lean.push(cw * 1.6 * (rnd() - 0.5));   // the ridge that parts light from shade wanders a little
+        for (c = 0; c < cols; c++) {
+          var x = ox + (c + 0.5) * cw;
+          var hA = top * Math.pow(Math.max(0, 1 - Math.abs(x - x0) / half), 1.12), hB = top1 * Math.pow(Math.max(0, 1 - Math.abs(x - x1) / half1), 1.12);
+          var hM = Math.max(hA, hB), xs = hA >= hB ? x0 : x1, ts = hA >= hB ? top : top1;
+          if (hM <= ch * 0.4) continue;
+          hM += ch * 1.1 * (rnd() - 0.5);
+          var rTop = Math.max(0, Math.round((gy - hM) / ch));
+          wipe(rTop - 1, c, 1);
+          for (r = rTop; r < ground; r++) {
+            var lit = x < xs + (ts - (gy - (r + 0.5) * ch)) * 0.2 + lean[r];
+            if (rnd() < (lit ? 0.06 : 0.14)) { wipe(r, c, 1); continue; }   // scree and gullies
+            put(r, c, 2, lit ? 0.86 + 0.14 * rnd() : 0.5);
+          }
+        }
+
+      } else if (which === 2) {                            // ---- a city by a harbour
+        var high = Math.min(ground * 0.72, cols * 0.8);    // rows the tallest tower may have
+        // The far skyline: plain faint blocks, shoulder to shoulder.
+        c = 0;
+        while (c < cols) {
+          var wFar = 3 + Math.floor(rnd() * 5), hBlock = rnd() < 0.12 ? 0 : Math.round(high * (0.16 + 0.3 * rnd()));
+          for (var cc = c; cc < c + wFar; cc++) for (r = ground - hBlock; r < ground; r++) put(r, cc, 1, 0.36);
+          c += wFar + (rnd() < 0.3 ? 1 : 0);
+        }
+        // The towers: an outline, and inside it columns of windows. A lit window is a 1, a dark one a 0.
+        var towers = [], nT = Math.max(3, Math.round(cols / 12));
+        for (i = 0; i < nT; i++) towers.push({ c: Math.round((i + 0.2 + 0.6 * rnd()) / nT * cols), w: 5 + 2 * Math.floor(rnd() * 3), h: Math.max(6, Math.round(high * (0.4 + 0.6 * rnd()))) });
+        towers.sort(function (p, q) { return p.h - q.h; });         // the tallest in front
+        towers.forEach(function (t) {
+          var c0 = t.c - (t.w - 1) / 2, c1 = c0 + t.w - 1, r0 = ground - t.h, r, c, lit;
+          var mast = rnd() < 0.45 ? 2 + Math.floor(rnd() * 3) : 0;
+          mast = Math.max(0, Math.min(mast, r0 - Math.ceil(rows * 0.12)));   // the sky above stays open
+          for (r = r0 - 1 - mast; r < ground; r++) for (c = c0 - 1; c <= c1 + 1; c++) wipe(r, c, 2);   // room around it
+          for (r = r0; r < ground; r++) {
+            for (c = c0; c <= c1; c++) {
+              if (c === c0 || c === c1 || r === r0) put(r, c, 2, 0.95);
+              else if ((c - c0) % 2 === 0) {
+                lit = rnd() < 0.5;
+                put(r, c, 2, lit ? 1 : 0.26);
+                if (r >= 0 && c >= 0 && c < cols) own[r * cols + c] = lit ? 2 : 1;
+              }
+            }
+          }
+          for (r = r0 - mast; r < r0; r++) put(r, t.c, 2, 0.9);
+        });
+
+      } else {                                             // ---- the sun over the sea
+        // The sun: a disc of digits low over the water, its lower edge already under the horizon.
+        var R = Math.min(W * 0.2, gy * 0.34), sx = W * (0.3 + 0.4 * rnd()), sy = gy - R * 0.3;
+        for (r = Math.max(0, Math.floor((sy - R) / ch)); r < ground; r++) {
+          for (c = Math.max(0, Math.floor((sx - R - ox) / cw)); c <= Math.min(cols - 1, Math.ceil((sx + R - ox) / cw)); c++) {
+            var dx = ox + (c + 0.5) * cw - sx, dy = (r + 0.5) * ch - sy;
+            if (dx * dx + dy * dy <= R * R) put(r, c, 2, 0.88 + 0.12 * rnd());
+          }
+        }
+        // Far land on the side away from the sun: a low faint headland running out into the sea.
+        if (rnd() < 0.85) {
+          var fromLeft = sx > W / 2, reach = cols * (0.24 + 0.2 * rnd()), hLand = gy * (0.05 + 0.06 * rnd());
+          for (c = 0; c < reach; c++) {
+            var hh = hLand * Math.pow(1 - c / reach, 1.4) * (0.8 + 0.4 * rnd());
+            for (r = Math.round((gy - hh) / ch); r < ground; r++) put(r, fromLeft ? c : cols - 1 - c, 1, 0.4);
           }
         }
       }
 
-      var tall = Math.min(gy * 0.66, W * 0.9);
-      var trees = [], near = [];
-      var nFar = Math.max(5, Math.round(W / (tall * 0.2)));       // far trees: smaller, fainter, close together
-      for (i = 0; i < nFar; i++) trees.push({ x: (i + 0.15 + 0.7 * rnd()) / nFar * W, h: tall * (0.3 + 0.22 * rnd()), k: 1, a: 0.4 });
-      var nNear = Math.max(3, Math.round(W / (tall * 0.36)));     // near trees: tall, at full strength, the tallest in front
-      for (i = 0; i < nNear; i++) near.push({ x: (i + 0.2 + 0.6 * rnd()) / nNear * W, h: tall * (0.52 + 0.48 * rnd()), k: 2, a: 1 });
-      near.sort(function (p, q) { return p.h - q.h; });
-      trees.concat(near).forEach(function (t) { pine(t.x - ox, t.h, t.k, t.a); });
-
-      for (c = 0; c < cols; c++) { i = ground * cols + c; kind[i] = 3; a[i] = 0.92; up[i] = 0; }   // the bank: one unbroken line
+      for (c = 0; c < cols; c++) { i = ground * cols + c; kind[i] = 3; a[i] = 0.92; up[i] = 0; }   // where land and water meet: one unbroken line
 
       var cells = [];
       for (r = 0; r < rows; r++) {
         for (c = 0; c < cols; c++) {
           i = r * cols + c;
           var cell = null;
-          if (r > ground) {                                // water: any cell may carry a ripple; whether it does changes as the river runs
+          if (r > ground) {                                // water: any cell may carry a ripple; whether it does changes as the water moves
             var d = (r - ground) / Math.max(1, rows - 1 - ground);
-            var mr = ground - Math.round((r - ground) * 1.3);   // the row mirrored here (a reflection lies shorter than the tree stands)
+            var mr = ground - Math.round((r - ground) * mirror);    // the row mirrored here
             cell = { kind: 4, a: 0.2 + 0.5 * (1 - d), d: d, m: mr >= 0 && kind[mr * cols + c] === 2 ? 1 : 0, up: 0 };
           } else if (kind[i]) cell = { kind: kind[i], a: a[i], up: up[i] };
           if (!cell) continue;
-          cell.c = c; cell.r = r; cell.x = ox + c * cw; cell.y = oy + r * ch; cell.bit = rnd() < 0.5 ? 0 : 1;
+          cell.c = c; cell.r = r; cell.x = ox + c * cw; cell.y = oy + r * ch;
+          cell.bit = rnd() < 0.5 ? 0 : 1;
+          if (r < ground && own[i]) { cell.own = 1; cell.bit = own[i] - 1; }
           cells.push(cell);
         }
       }
-      return { cols: cols, cw: cw, ch: ch, cells: cells };
+      return { cols: cols, cw: cw, ch: ch, cells: cells, run: [1, 0.4, 0.6, 0.85][which] };
     }
 
-    // How strongly a water cell shows at time t: ripples that travel along the river, thinner
-    // towards the bottom of the screen and stronger where a tree is mirrored.
+    // How strongly a water cell shows at time t: ripples that travel along the water, thinner
+    // towards the bottom of the screen and stronger where something near is mirrored.
     function ripple(cell, t) {
       var p = t * 0.0011;
       var v = 0.62 * Math.sin(cell.c * 0.41 + cell.r * 2.3 - p * 2.1) + 0.38 * Math.sin(cell.c * 0.13 - cell.r * 1.1 - p);
@@ -827,7 +931,8 @@ body.white .brand:focus-visible { outline-color: var(--bg); }   /* a focus ring 
       };
     }
 
-    // Plays the whole picture, then calls done. Returns false if it cannot be drawn here.
+    // Plays the whole picture, then calls done. Returns what the picture is, in words, or false if
+    // it cannot be drawn here.
     function play(done) {
       var site = document.querySelector('.site');
       var cvs = document.createElement('canvas');
@@ -858,6 +963,10 @@ body.white .brand:focus-visible { outline-color: var(--bg); }   /* a focus ring 
 
       // 2. The picture for this screen, and who goes where.
       var size = Math.round(0.58 * parseFloat(getComputedStyle(document.documentElement).fontSize));   // the digits of the picture: small, but still read as 0 and 1
+      var which = Math.floor(Math.random() * SCENES.length);
+      if (which === lastScene) which = (which + 1 + Math.floor(Math.random() * (SCENES.length - 1))) % SCENES.length;   // not the one just seen
+      lastScene = which;
+      var told = 'The bits gather into ' + SCENES[which] + '.';
       var seed = (Math.random() * 4294967296) >>> 0;
       var k = PICTURE_GROW / 2600;                         // the moments below are written for 2.6 s and stretch with the setting
       var W = 0, H = 0, scene, still, water, flyers, sprites, padX, base;
@@ -867,7 +976,7 @@ body.white .brand:focus-visible { outline-color: var(--bg); }   /* a focus ring 
         W = site.clientWidth; H = site.clientHeight;
         cvs.width = Math.round(W * dpr); cvs.height = Math.round(H * dpr);
         cvs.style.width = W + 'px'; cvs.style.height = H + 'px';
-        scene = makeScene(W, H, size, seed);
+        scene = makeScene(W, H, size, seed, which);
         padX = (scene.cw - size * 0.4) / 2;                // in this typeface a digit is 0.4 em wide and 0.7 em tall
         base = (scene.ch - size * 0.7) / 2 + size * 0.7;
         still = []; water = [];
@@ -877,13 +986,14 @@ body.white .brand:focus-visible { outline-color: var(--bg); }   /* a focus ring 
         });
         scene.cells.forEach(function (c) {
           c.go = FADE_SPREAD * Math.pow(Math.random(), 1.25);                // when it goes
-          c.come = k * (c.kind === 4 ? 500 + 1300 * c.c / scene.cols         // when it comes: the river runs in from the left,
-                 : c.kind === 3 ? 500 * c.c / scene.cols                     // the bank is drawn first,
-                 : 250 + 1350 * c.up / tallest + 200 * Math.random());       // and the trees grow from the ground up
+          c.come = k * (c.kind === 4 ? 500 + 1300 * c.c / scene.cols         // when it comes: the water runs in from the left,
+                 : c.kind === 3 ? 500 * c.c / scene.cols                     // the line of the shore is drawn first,
+                 : 250 + 1350 * c.up / tallest + 200 * Math.random());       // and the land rises from the ground up
         });
-        // The bits of the titles take places among the trees and along the bank, spread over the
-        // whole picture and in the order they stand, left to right, so their paths do not cross much.
-        var places = still.slice().sort(function (p, q) { return p.c - q.c || p.r - q.r; });
+        // The bits of the titles take places on the land and along the shore, spread over the whole
+        // picture and in the order they stand, left to right, so their paths do not cross much.
+        // (Not in the windows of the city: those keep their own bits.)
+        var places = still.filter(function (c) { return !c.own; }).sort(function (p, q) { return p.c - q.c || p.r - q.r; });
         var order = bits.slice().sort(function (p, q) { return p.x - q.x || p.y - q.y; });
         var n = Math.min(order.length, places.length);
         flyers = order.map(function (b, i) {
@@ -921,7 +1031,7 @@ body.white .brand:focus-visible { outline-color: var(--bg); }   /* a focus ring 
         for (i = 0; i < water.length; i++) {
           c = water[i];
           q = (t - c.come) / (700 * k);
-          if (q > 0) stamp(c, going(c, ripple(c, t) * (q > 1 ? 1 : q)));
+          if (q > 0) stamp(c, going(c, ripple(c, t * scene.run) * (q > 1 ? 1 : q)));
         }
         for (i = 0; i < flyers.length; i++) {              // the bits of the titles that have arrived
           f = flyers[i];
@@ -993,13 +1103,13 @@ body.white .brand:focus-visible { outline-color: var(--bg); }   /* a focus ring 
       // Whatever happens to the drawing (a hidden tab draws no frames), the page must move on.
       if (calm()) {
         guard = setTimeout(finish, 700 + PICTURE_HOLD + 900 + 2000);
-        if (!cvs.animate) { setTimeout(finish, PICTURE_HOLD); return true; }
+        if (!cvs.animate) { setTimeout(finish, PICTURE_HOLD); return told; }
         cvs.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, easing: 'ease' });
         setTimeout(function () {
           if (over) return;
           cvs.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 900, easing: 'ease', fill: 'forwards' }).onfinish = finish;
         }, 700 + PICTURE_HOLD);
-        return true;
+        return told;
       }
 
       guard = setTimeout(finish, whole + 2000);
@@ -1010,7 +1120,7 @@ body.white .brand:focus-visible { outline-color: var(--bg); }   /* a focus ring 
         if (t < whole) raf = requestAnimationFrame(tick);
         else finish();
       });
-      return true;
+      return told;
     }
 
     return { play: play };
@@ -1020,7 +1130,7 @@ body.white .brand:focus-visible { outline-color: var(--bg); }   /* a focus ring 
   // Only clicks on the logo (or on the place it was) take the page apart, one level at a time:
   //   clicks 1 to 17 wear the logo away, and the 17th turns the words to hex
   //   the next turns them to bits
-  //   the next lets the bits go: they gather into pines by a river, and the picture fades
+  //   the next lets the bits go: they gather into a picture, and the picture fades
   //   a click on the empty page lets it fade slowly to white
   //   and a click where the logo was lets the white fade back; then the words and the logo return.
   // The titles keep their usual job throughout: click one and it reads as its real word and opens,
@@ -1072,7 +1182,7 @@ body.white .brand:focus-visible { outline-color: var(--bg); }   /* a focus ring 
     }
     var drawing = false;
     try { drawing = picture.play(after); } catch (err) { drawing = false; }
-    if (drawing) say('The bits gather into pine trees by a river.');
+    if (drawing) say(drawing);                               // which picture it is, in words
     else { body.classList.remove('drawn'); fadeBits(after); }   // no picture on this browser: the bits fade where they stand
   }
 

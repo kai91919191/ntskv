@@ -11,7 +11,7 @@ Only clicks on the logo (or on the place it was) take the page apart. Clicking t
 1. **Clicks 1 to 17** wear the logo away, right side first, with dust drifting off it.
 2. **The 17th click** also turns the titles into hex: the bytes of their own letters.
 3. **The next click on the same spot** turns them into bits.
-4. **The next** lets the bits go. They leave their lines and gather into a picture made only of 0s and 1s: pine trees on a bank, with a river running below. The picture stands for a moment and then fades away, bit by bit.
+4. **The next** lets the bits go. They leave their lines and gather into a picture made only of 0s and 1s. It is one of four, chosen at random and never the same twice running: pine trees by a river, mountains over a lake, a city by a harbour, or the sun over the sea. The picture stands for a moment and then fades away, bit by bit.
 5. **A click anywhere on the empty page** lets it fade slowly to white.
 6. **A click where the logo was** lets the white fade slowly back to the page's own colour. Then the words re-form, the logo grows back, and the count starts over.
 
@@ -23,7 +23,7 @@ The titles keep their usual job the whole time. While they rest as hex or bits, 
 
 The hex and bits are worked out from each title when the page loads, so they always match the words, in any language.
 
-The picture is worked out for the screen it is shown on, and it is a different forest every time. The bits of the titles are too few to draw it, so the rest grow in around them: the trees from the ground up, the river from one side. It is drawn in the text colour. Visitors who have asked their device for less motion see the finished picture appear, stand and go, with nothing flying.
+The picture is worked out for the screen it is shown on, and it is drawn afresh every time, so no two are alike. The bits of the titles are too few to draw it, so the rest grow in around them: the land from the ground up, the water from one side. In the city the windows keep their own bits: a lit window is a 1, a dark one a 0. It is drawn in the text colour. Visitors who have asked their device for less motion see the finished picture appear, stand and go, with nothing flying.
 
 ## Files
 
