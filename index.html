@@ -226,6 +226,13 @@ body.white .brand:focus-visible { outline-color: var(--bg); }   /* a focus ring 
               <button type="button" class="try-b" data-shade="base" aria-pressed="true">Base</button>
               <button type="button" class="try-b" data-shade="lighter" aria-pressed="false">Lighter</button>
             </div>
+            <p><span class="try-dim">Show a picture</span></p>
+            <div class="try-row" role="group" aria-label="Show a picture">
+              <button type="button" class="try-b" data-picture="0">Forest</button>
+              <button type="button" class="try-b" data-picture="1">Mountain</button>
+              <button type="button" class="try-b" data-picture="2">City</button>
+              <button type="button" class="try-b" data-picture="3">Sea</button>
+            </div>
           </div>
         </div></div>
       </section>
@@ -954,8 +961,8 @@ body.white .brand:focus-visible { outline-color: var(--bg); }   /* a focus ring 
     }
 
     // Plays the whole picture, then calls done. Returns what the picture is, in words, or false if
-    // it cannot be drawn here.
-    function play(done) {
+    // it cannot be drawn here. pick (0 to 3) asks for one picture by number and leaves the deal alone.
+    function play(done, pick) {
       var site = document.querySelector('.site');
       var cvs = document.createElement('canvas');
       var ctx = cvs.getContext ? cvs.getContext('2d') : null;
@@ -985,7 +992,7 @@ body.white .brand:focus-visible { outline-color: var(--bg); }   /* a focus ring 
 
       // 2. The picture for this screen, and who goes where.
       var size = Math.round(0.58 * parseFloat(getComputedStyle(document.documentElement).fontSize));   // the digits of the picture: small, but still read as 0 and 1
-      var which = nextScene();
+      var which = pick >= 0 && pick < SCENES.length ? pick : nextScene();
       var told = 'The bits gather into ' + SCENES[which] + '.';
       var seed = (Math.random() * 4294967296) >>> 0;
       var k = PICTURE_GROW / 2600;                         // the moments below are written for 2.6 s and stretch with the setting
@@ -1277,7 +1284,7 @@ body.white .brand:focus-visible { outline-color: var(--bg); }   /* a focus ring 
   // ---- TEMPORARY: colour tester (the buttons inside CONTACT) -----------------------
   // Steps the whole page through the trial colours, the same ones as in the colour lab and under
   // the same names, so one can be judged on the real page. Nothing is stored: a reload puts the
-  // live colour back. Remove this block, the markup in CONTACT and the styles marked TEMPORARY
+  // live colour back. Four more buttons show the pictures of the ending at once, one each. Remove this block, the markup in CONTACT and the styles marked TEMPORARY
   // once the colour is chosen, and write the chosen values into :root.
   (function () {
     // name, text colour, then page closed and page expanded for: darker, base, lighter
@@ -1384,9 +1391,35 @@ body.white .brand:focus-visible { outline-color: var(--bg); }   /* a focus ring 
       });
     }
 
+    // One of the four pictures at once, without wearing the logo away first. The titles turn to
+    // bits on the spot, the picture plays as it does at the end of the sequence, and then the page
+    // is put back as it was, with CONTACT open again.
+    function preview(which) {
+      if (phase !== 'live' || busy) return;
+      var contact = box.closest ? box.closest('.entry') : null;
+      phase = 'fading'; busy = true;
+      following = false;
+      setOpen(null, true);
+      scroller.scrollTop = 0;
+      titles.forEach(function (btn) { btn.classList.remove('decoded'); btn.classList.add('code', 'bits'); });
+      function back() {
+        clicks = 0;
+        mode = 'words';
+        logo.wearTo(0);
+        restoreWords(function () {
+          phase = 'live'; busy = false;
+          if (contact) { setOpen(contact); follow(contact); }
+        });
+      }
+      var drawing = false;
+      try { drawing = picture.play(back, which); } catch (err) { drawing = false; }
+      if (drawing) say(drawing); else back();
+    }
+
     box.addEventListener('click', function (e) {
       var btn = e.target.closest ? e.target.closest('button') : null;
       if (!btn) return;
+      if (btn.hasAttribute('data-picture')) { preview(Number(btn.getAttribute('data-picture'))); return; }
       if (btn.hasAttribute('data-try')) {
         at = (at + Number(btn.getAttribute('data-try')) + COLOURS.length) % COLOURS.length;
         shade = 1;             // every colour is first shown as it is
