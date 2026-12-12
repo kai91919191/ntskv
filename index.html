@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NTSKV</title>
-<meta name="description" content="NTSKV">
+<meta name="description" content="株式会社んつく（NTSKV）のコーポレートサイト。パーソナライズ月刊誌「きみのなぜ」の企画・制作、新規事業の立ち上げ支援、Webサイト・UI/UXの制作を行っています。">
 <meta name="theme-color" content="#E4DDCF">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -178,7 +178,18 @@ body.white .brand:focus-visible { outline-color: var(--on-white); }   /* a focus
 }
 .rows, .years, .facts { list-style: none; margin: 0; padding: 0.5em 0 0.9em; max-width: 34em; }
 .rows > li, .years > li { padding: 0.62em 0 0.72em; border-top: 1px solid var(--ink-faint); }
-/* SERVICES, PRINCIPLES: a name in the strong weight, and one or two lines about it. */
+/* SERVICES: each one under its own mark. The marks are the company's own logos, shown as they were made
+   (logos/); the one for a dark page takes over when the page is dark, and NTSKV's is drawn in the text colour. */
+.mark { display: flex; align-items: center; height: 3.8em; margin: 0.25em 0 0.5em; }
+.mark img, .mark .ntskv { display: block; width: auto; height: 100%; }
+.mark img.square { height: 76%; }
+.mark .ntskv {
+  height: 58%; aspect-ratio: 366 / 240; background: var(--ink);
+  -webkit-mask: url(ntskv.png) center / contain no-repeat; mask: url(ntskv.png) center / contain no-repeat;
+}
+.mark .on-dark, html[data-ground="dark"] .mark .on-light { display: none; }
+html[data-ground="dark"] .mark .on-dark { display: block; }
+/* SERVICES, PRINCIPLES: a name in the strong weight, and a few lines about it. */
 .panel h3 {
   margin: 0; font: inherit; font-size: 1.06em; font-weight: 600; line-height: 1.6;
   font-synthesis: weight;              /* where the reader's gothic has no bold of its own, let the browser thicken it */
@@ -195,9 +206,15 @@ body.white .brand:focus-visible { outline-color: var(--on-white); }   /* a focus
 .facts dt, .facts dd { margin: 0; padding: 0.62em 0 0.72em; border-top: 1px solid var(--ink-faint); }
 .facts { column-gap: 0; }
 .facts dt { padding-right: 0.8em; }
+.facts ul { list-style: none; margin: 0; padding: 0; }
 @media (min-width: 900px) {
-  .rows, .years, .facts { max-width: 46em; }
-  .rows > li { display: grid; grid-template-columns: 19em minmax(0, 1fr); column-gap: 1em; align-items: baseline; }
+  .rows, .years, .facts { max-width: 54em; }
+  .rows > li { display: grid; grid-template-columns: 15em minmax(0, 1fr); column-gap: 1em; align-items: baseline; }
+  /* SERVICES: the mark stands to the left of its name and text */
+  .rows.marked > li { grid-template-columns: 11.5em minmax(0, 1fr); column-gap: 1.8em; align-items: center; }
+  .rows.marked .mark { grid-row: 1 / span 2; margin: 0; }
+  .rows.marked h3 { align-self: end; }
+  .rows.marked p { grid-column: 2; align-self: start; }
   .years > li, .facts { grid-template-columns: 9em minmax(0, 1fr); }
 }
 /* CONTACT: three boxes to write in and one button. */
@@ -263,22 +280,21 @@ body.white .brand:focus-visible { outline-color: var(--on-white); }   /* a focus
       <section class="entry">
         <h2><button type="button" class="title" aria-expanded="false" aria-controls="p1">SERVICES</button></h2>
         <div class="panel" id="p1"><div>
-          <ul class="rows">
+          <ul class="rows marked">
             <li>
+              <div class="mark"><img class="on-light" src="logos/kiminonaze.png" width="720" height="246" alt=""><img class="on-dark" src="logos/kiminonaze-on-dark.png" width="720" height="246" alt=""></div>
               <h3>きみのなぜ<span class="state">創刊準備中</span></h3>
-              <p>お子さま一人ひとりに合わせて作る月刊誌。好きなテーマと文章の難しさを選べます。</p>
+              <p>お子さま一人ひとりの興味と読む力に合わせて制作する、パーソナライズ月刊誌です。好きなテーマと文章の難易度を選ぶと、その子のための一冊が毎月届きます。2027年2月の創刊に向けて準備を進めています。</p>
             </li>
             <li>
-              <h3>新規事業立ち上げのコンサルティング</h3>
-              <p>アイデアの段階から立ち上げまで、いっしょに進めます。</p>
-            </li>
-            <li>
-              <h3>HP・UI/UXの制作と改善</h3>
-              <p>Webサイトやサービスの画面を、使う人の目線でつくり、改善します。</p>
-            </li>
-            <li>
+              <div class="mark"><img class="square" src="logos/moguu.png" width="192" height="192" alt=""></div>
               <h3>Moguu<span class="state">休止中</span></h3>
-              <p>飲食店の空席を埋めるアプリ。資金調達がむずかしく休止中。そのうち、またやります。</p>
+              <p>飲食店の空席時間と、お得に食事を楽しみたいお客さまをつなぐマッチングサービスです。2026年3月に渋谷・恵比寿エリアでベータ版を公開しましたが、資金調達が難航したため、現在は提供を休止しています。体制を整え、再開を目指します。</p>
+            </li>
+            <li>
+              <div class="mark"><span class="ntskv" role="img" aria-label="NTSKV"></span></div>
+              <h3>新規事業の立ち上げ支援・Web制作</h3>
+              <p>事業構想の整理から、Webサイトやサービス画面（UI/UX）の設計・制作、公開後の改善までを一貫して支援します。飲食、ECをはじめ、幅広い業種の企業様を支援してきました。AIを活用した開発のご相談も承ります。</p>
             </li>
           </ul>
         </div></div>
@@ -290,11 +306,15 @@ body.white .brand:focus-visible { outline-color: var(--on-white); }   /* a focus
           <ul class="rows">
             <li>
               <h3>0から10をつくる</h3>
-              <p>儲かるかどうかより、まだ誰も本気で試していないものをつくります。</p>
+              <p>事業を0から10へ育てる段階を専門としています。収益性だけを判断基準にせず、まだ誰も本気で試していない領域に挑みます。</p>
+            </li>
+            <li>
+              <h3>創造性を追求する</h3>
+              <p>前例をなぞるのではなく、自分たちの頭で考えた新しいやり方を形にします。</p>
             </li>
             <li>
               <h3>人生はゲーム</h3>
-              <p>創造性を追い求め、なんでも面白くします。</p>
+              <p>人生をひとつのゲームととらえ、仕事もサービスも、関わる人が楽しめるものにします。</p>
             </li>
           </ul>
         </div></div>
@@ -304,11 +324,12 @@ body.white .brand:focus-visible { outline-color: var(--on-white); }   /* a focus
         <h2><button type="button" class="title" aria-expanded="false" aria-controls="p3">HISTORY</button></h2>
         <div class="panel" id="p3"><div>
           <ol class="years">
-            <li><time datetime="2024">2024年</time><p>創業者のソールズベリーが、香水の量り売りサイト「CELES」を運営する株式会社The Fragrance Companyを売却。</p></li>
-            <li><time datetime="2024-11">2024年11月</time><p>株式会社Moguu（現・株式会社んつく）を設立。</p></li>
-            <li><time datetime="2026-03">2026年3月</time><p>飲食店向けプラットフォーム「Moguu」を公開。資金調達がむずかしく休止。そのうち、またやります。</p></li>
-            <li><time datetime="2026">2026年</time><p>新規事業の立ち上げと、Web・UI/UXの制作を支援。飲食店やECなど、さまざまな会社から受託。</p></li>
-            <li><time datetime="2027-02">2027年2月</time><p>支援を通じて多くの人と出会い、AIの受託開発などから構想した「きみのなぜ」をリリース予定。</p></li>
+            <li><time datetime="2024">2024年</time><p>創業者ソールズベリーが、香水の量り売りサイト「CELES」を運営する株式会社The Fragrance Companyを、M&amp;Aにより売却</p></li>
+            <li><time datetime="2024-11">2024年11月</time><p>株式会社Moguu（現・株式会社んつく）を設立</p></li>
+            <li><time datetime="2026-03">2026年3月</time><p>飲食店向けマッチングサービス「Moguu」ベータ版を、渋谷・恵比寿エリアで提供開始</p></li>
+            <li><time datetime="2026">2026年</time><p>資金調達の難航により「Moguu」の提供を休止。新規事業の立ち上げ支援、Webサイト・UI/UX制作、AIを活用した受託開発を開始</p></li>
+            <li><time datetime="2026-11">2026年11月</time><p>商号を株式会社んつくに変更</p></li>
+            <li><time datetime="2027-02">2027年2月</time><p>パーソナライズ月刊誌「きみのなぜ」を創刊予定</p></li>
           </ol>
         </div></div>
       </section>
@@ -323,10 +344,15 @@ body.white .brand:focus-visible { outline-color: var(--on-white); }   /* a focus
         <div class="panel" id="p5"><div>
           <dl class="facts">
             <dt>会社名</dt><dd>株式会社んつく（NTSKV）</dd>
-            <dt>代表</dt><dd>Kai Kawatsuna</dd>
+            <dt>代表者</dt><dd>代表取締役　川綱（ソールズベリー）夏生</dd>
             <dt>設立</dt><dd>2024年11月</dd>
-            <dt>所在地</dt><dd>東京都</dd>
-            <dt>事業内容</dt><dd>新規事業、コンサルティング、Webデザイン</dd>
+            <dt>所在地</dt><dd>東京都渋谷区</dd>
+            <dt>事業内容</dt><dd><ul>
+              <li>パーソナライズ月刊誌「きみのなぜ」の企画・制作・販売</li>
+              <li>新規事業の立ち上げ支援</li>
+              <li>Webサイト・UI/UXの設計、制作および改善</li>
+              <li>飲食店向けマッチングサービス「Moguu」の運営（休止中）</li>
+            </ul></dd>
           </dl>
         </div></div>
       </section>
@@ -339,7 +365,7 @@ body.white .brand:focus-visible { outline-color: var(--on-white); }   /* a focus
             <label>メールアドレス <input type="email" name="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false"></label>
             <label>お問い合わせ内容 <textarea name="message" rows="5"></textarea></label>
             <button type="submit" disabled>送信</button>
-            <p class="note" id="contact-note" role="status">ただいま準備中です。まだ送信できません。</p>
+            <p class="note" id="contact-note" role="status">お問い合わせフォームは現在準備中です。</p>
           </form>
           <!-- TEMPORARY: colour tester. Steps the whole page through the three colours still in the running.
                Remove with its styles and its script. -->
@@ -1465,6 +1491,7 @@ body.white .brand:focus-visible { outline-color: var(--on-white); }   /* a focus
       root.setProperty('--ink-soft', 'rgba(' + rgb + ', 0.78)');
       root.setProperty('--ink-wash', 'rgba(' + rgb + ', 0.06)');
       root.setProperty('--on-white', 0.2126 * r + 0.7152 * g + 0.0722 * b < 128 ? ink : bg);
+      document.documentElement.setAttribute('data-ground', 0.2126 * r + 0.7152 * g + 0.0722 * b < 128 ? 'light' : 'dark');   // dark ink means a light page
       root.setProperty('--logo-filter', 0.2126 * r + 0.7152 * g + 0.0722 * b < 128 ? 'brightness(0)' : 'none');
       if (themeMeta) themeMeta.setAttribute('content', bg);
       logo.recolour();

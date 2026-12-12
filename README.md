@@ -29,6 +29,7 @@ The picture is worked out for the screen it is shown on, and it is drawn afresh 
 
 - `index.html` holds the page, its styles and its script.
 - `ntskv.png` is the wordmark: worn, letterpress-style lettering with a transparent background. The page redraws it in the text colour, whatever that is.
+- `logos/` holds the logos shown in SERVICES, the company's own: `kiminonaze.png` for a light page and `kiminonaze-on-dark.png` for a dark one (the page picks by itself), and `moguu.png`. The NTSKV mark there is `ntskv.png` again, drawn in the text colour.
 - `fonts/` holds Bebas Neue (two small files, served from the site itself) and its licence, `OFL.txt`.
 - `favicon.svg` is the browser tab icon.
 
@@ -38,7 +39,7 @@ Each item in `index.html` is a `<section class="entry">`. Change the title insid
 
 An open item is set like a company page: small, even text in plain tables, a hairline between the rows. It opens in place, like any accordion; on a phone the lower items (HISTORY, CONTACT) run past the bottom of the screen and are read by scrolling.
 
-- `<ul class="rows">` holds SERVICES and PRINCIPLES. Each `<li>` has an `<h3>` (the name, bold) and a `<p>` (one or two lines about it). `<span class="state">` inside the heading is the small boxed note saying where a thing stands (創刊準備中, 休止中). On a wide screen the name and its lines sit side by side.
+- `<ul class="rows">` holds SERVICES and PRINCIPLES. Each `<li>` has an `<h3>` (the name, bold) and a `<p>` (a few lines about it). `<span class="state">` inside the heading is the small boxed note saying where a thing stands (創刊準備中, 休止中). In SERVICES (`class="rows marked"`) each `<li>` starts with `<div class="mark">`, the logo of that service: above the name on a phone, to its left on a wide screen.
 - `<ol class="years">` holds HISTORY: each `<li>` is a `<time>` (2024年11月) and a `<p>`. No headings.
 - `<dl class="facts">` holds the company facts in ABOUT: `<dt>` the label, `<dd>` the fact. It is the same table as HISTORY.
 - `<form class="form">` is the contact form.
