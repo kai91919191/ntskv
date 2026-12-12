@@ -37,7 +37,6 @@
   --rows: 6;                 /* how many titles there are */
   --title: 1.5rem;           /* size of the titles; the text under them is 1rem */
   --row: var(--title);       /* height of one title line */
-  --pin: calc(var(--gutter) + 0.8rem - var(--row) / 2);   /* where an open title sits: at the head of the page, level with the logo */
   --vh: 1vh;
   /* The room between the titles: close, like the lines of one text, and closer still on a short
      screen, worked out so that all of them stay in view. */
@@ -47,8 +46,6 @@
 /* Registered so the fade can move smoothly when an item opens (a browser that does not know @property just switches). */
 @property --fade-to { syntax: '<length-percentage>'; inherits: true; initial-value: 88%; }
 @property --fade-low { syntax: '<number>'; inherits: true; initial-value: 0.75; }
-@property --fade-in { syntax: '<length-percentage>'; inherits: true; initial-value: 0%; }
-@property --fade-full { syntax: '<length-percentage>'; inherits: true; initial-value: 22%; }
 /* Quick taps must never zoom the page (the logo gets tapped many times in a row). Pinch zoom still works. */
 * { touch-action: manipulation; }
 html, body { margin: 0; height: 100%; }
@@ -70,7 +67,7 @@ body {
 body.has-open { background: var(--bg-open); }
 ::selection { background: var(--ink); color: var(--bg); }
 
-.site { position: relative; height: 100vh; height: 100dvh; overflow: hidden; }
+.site { position: relative; height: 100vh; height: 100dvh; overflow: hidden; overflow: clip; }   /* clip: nothing, not even the browser bringing a field into view, may scroll the frame itself */
 
 .brand-wrap { position: absolute; top: 0; right: 0; z-index: 2; margin: 0; font: inherit; }
 .brand, .title {
@@ -96,25 +93,21 @@ body.has-open { background: var(--bg-open); }
   --fade-to: min(calc(var(--top) + (var(--rows) - 1) * (var(--row) + var(--gap)) + var(--row) / 2), 88%);
   --fade-low: 0.75;
   --fade-in: 0%;
-  --fade-full: 22%;
-  -webkit-mask-image: linear-gradient(to bottom, transparent var(--fade-in), #000 var(--fade-full), #000 var(--fade-from), rgba(0, 0, 0, var(--fade-low)) var(--fade-to), transparent);
-          mask-image: linear-gradient(to bottom, transparent var(--fade-in), #000 var(--fade-full), #000 var(--fade-from), rgba(0, 0, 0, var(--fade-low)) var(--fade-to), transparent);
-  transition: --fade-to 0.45s ease, --fade-low 0.45s ease, --fade-in 0.35s ease, --fade-full 0.35s ease;
-  scroll-padding-top: var(--pin);      /* the script reads this to know where an open title belongs */
+  -webkit-mask-image: linear-gradient(to bottom, transparent var(--fade-in), #000 22%, #000 var(--fade-from), rgba(0, 0, 0, var(--fade-low)) var(--fade-to), transparent);
+          mask-image: linear-gradient(to bottom, transparent var(--fade-in), #000 22%, #000 var(--fade-from), rgba(0, 0, 0, var(--fade-low)) var(--fade-to), transparent);
+  transition: --fade-to 0.45s ease, --fade-low 0.45s ease;
 }
-/* An open item is there to be read. Its title goes to the head of the page, beside the logo, and its text keeps
-   full strength down to the last few lines of the screen. Nothing shows above the title. */
-body.has-open .scroll { --fade-to: 93%; --fade-low: 1; --fade-in: calc(var(--pin) - 2px); --fade-full: var(--pin); }
-/* Scrolled on past the title (.past, set by the script): what goes up fades out before it reaches the logo. */
-body.has-open.past .scroll { --fade-in: 9%; --fade-full: 22%; }
+/* An open item is there to be read: its text keeps full strength down to the last few lines of the screen.
+   If the reader scrolls, what goes up is gone before it reaches the logo. */
+body.has-open .scroll { --fade-to: 93%; --fade-low: 1; --fade-in: 9%; }
 .list {
   display: flex; flex-direction: column; gap: var(--gap);
   box-sizing: border-box; min-height: 100%;
   padding: var(--top) var(--gutter) 14vh;
   transition: padding-bottom 0.5s ease;
 }
-/* An open item is brought up to the head of the page; that needs room to scroll into, even for the last title. */
-body.has-open .list { padding-bottom: calc(100 * var(--vh) - var(--pin) - var(--row)); }
+/* An open item opens where it is. A little more room under the list, so its last lines can be scrolled clear of the fade. */
+body.has-open .list { padding-bottom: 22vh; }
 
 .entry h2 { margin: 0; font: inherit; }
 .title {
@@ -163,7 +156,7 @@ body.slow { transition-duration: var(--page-fade, 3.6s); transition-timing-funct
 body.white { background: #FFFFFF; }
 body.white .brand:focus-visible { outline-color: var(--on-white); }   /* a focus ring that shows on white: the darker of the page and the ink */
 
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.sr-only { position: absolute; top: 0; left: 0; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* pinned to the corner, so it adds no height to the page */
 
 /* ---- What the items hold ----------------------------------------------------------------------
    Set the way a company page is: small, even text in plain tables. A label on the left, what belongs to it on the
@@ -436,18 +429,13 @@ body.white .brand:focus-visible { outline-color: var(--on-white); }   /* a focus
       }
     });
     body.classList.toggle('has-open', !!entry);
-    body.classList.remove('past');
   }
-  // Has the reader scrolled on past the open title? Then the top of the page fades again (see .past).
-  scroller.addEventListener('scroll', function () {
-    if (!open) return;
-    body.classList.toggle('past', open.getBoundingClientRect().top - scroller.getBoundingClientRect().top < pin() - 8);
-  }, { passive: true });
 
-  // Bring the opened item to the head of the page (the pin: level with the logo), and keep it
-  // there while the panels above and below animate open and shut.
-  function pin() { return parseFloat(getComputedStyle(scroller).scrollPaddingTop) || 0; }
-  function follow(entry) {
+  // An item opens where it is: the page does not scroll to it. The one thing done here is to hold
+  // the pressed title still under the finger while a panel above it shuts (otherwise it would jump
+  // up by that panel's height). Where the page cannot scroll that far, the title moves only as far
+  // as it must. `keep` is where the title was when it was pressed.
+  function follow(entry, keep) {
     cancelAnimationFrame(followRaf);
     var reduce = calm();
     var t0 = performance.now();
@@ -455,7 +443,7 @@ body.white .brand:focus-visible { outline-color: var(--on-white); }   /* a focus
     following = true;
     function step(now) {
       if (!following) return;
-      var want = scroller.getBoundingClientRect().top + pin();
+      var want = keep;
       var max = scroller.scrollHeight - scroller.clientHeight;
       var goal = Math.max(0, Math.min(max, scroller.scrollTop + entry.getBoundingClientRect().top - want));
       var over = now - t0 > (reduce ? 150 : 900);
@@ -480,8 +468,10 @@ body.white .brand:focus-visible { outline-color: var(--on-white); }   /* a focus
         following = false;
         setOpen(null);
       } else {
+        var was = open, keep = entry.getBoundingClientRect().top;
         setOpen(entry);
-        follow(entry);
+        // only when an open item above this one is shutting; otherwise nothing moves and nothing is scrolled
+        if (was && (was.compareDocumentPosition(entry) & 4)) follow(entry, keep); else following = false;
       }
     });
   });
@@ -1488,9 +1478,14 @@ body.white .brand:focus-visible { outline-color: var(--on-white); }   /* a focus
     // One of the four pictures at once, without wearing the logo away first. The titles turn to
     // bits on the spot, the picture plays as it does at the end of the sequence, and then the page
     // is put back as it was, with CONTACT open again.
+    // Put the page back where the reader was (the panel takes a moment to open again, so keep at it for that long).
+    function settle(top) {
+      var t0 = performance.now();
+      (function step(now) { scroller.scrollTop = top; if (now - t0 < 700) requestAnimationFrame(step); })(t0);
+    }
     function preview(which) {
       if (phase !== 'live' || busy) return;
-      var contact = box.closest ? box.closest('.entry') : null;
+      var contact = box.closest ? box.closest('.entry') : null, at = scroller.scrollTop;
       phase = 'fading'; busy = true;
       following = false;
       setOpen(null, true);
@@ -1502,7 +1497,7 @@ body.white .brand:focus-visible { outline-color: var(--on-white); }   /* a focus
         logo.wearTo(0);
         restoreWords(function () {
           phase = 'live'; busy = false;
-          if (contact) { setOpen(contact); follow(contact); }
+          if (contact) { setOpen(contact); settle(at); }
         });
       }
       var drawing = false;
