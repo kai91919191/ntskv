@@ -28,7 +28,7 @@ The picture is worked out for the screen it is shown on, and it is drawn afresh 
 ## Files
 
 - `index.html` holds the page, its styles and its script.
-- `ntskv.png` is the wordmark: worn, letterpress-style lettering in white, with a transparent background.
+- `ntskv.png` is the wordmark: worn, letterpress-style lettering with a transparent background. The page redraws it in the text colour, whatever that is.
 - `fonts/` holds Bebas Neue (two small files, served from the site itself) and its licence, `OFL.txt`.
 - `favicon.svg` is the browser tab icon.
 
@@ -36,28 +36,28 @@ The picture is worked out for the screen it is shown on, and it is drawn afresh 
 
 Each item in `index.html` is a `<section class="entry">`. Change the title inside the `<button>` and the text inside the panel under it. To add an item, copy a whole section, give its panel a new `id` (and match it in `aria-controls`), and change `--rows` at the top of the `<style>` block to the new number of titles.
 
-Inside a panel there are four kinds of thing:
+An open item is a small ledger: rows parted by hairlines, each with a heading and its explanation. On a phone the explanation sits under the heading; on a wide screen beside it.
 
-- `<p>` is a line of text. With `class="quiet"` it rests at the strength of a closed title.
-- `<h3>` is a name with its line under it (the services).
-- `<div class="ph">` is a grey block standing in for a picture that is still to come; `class="ph mark"` is the smaller square for a logo. To put the real picture in, replace the block with an `<img>`.
-- `<dl class="facts">` is the list of company facts in ABOUT.
+- `<ul class="rows">` holds SERVICES and PRINCIPLES. Each `<li>` has an `<h3>` (the name) and a `<p>` (the explanation). `<span class="state">` inside the heading is the small boxed note saying where a thing stands (創刊準備中, 休止中).
+- `<ol class="years">` holds HISTORY. Each `<li>` has a `<time>` (the year, set in the capitals' typeface), an `<h3>` and a `<p>`.
+- `<dl class="facts">` holds the company facts in ABOUT: `<dt>` the label, `<dd>` the fact.
+- `<form class="form">` is the contact form.
 
-Text in square brackets is still to be written. EGO is empty on purpose.
+EGO is empty on purpose.
 
 ## The contact form
 
-The form in CONTACT has nowhere of its own to send to: the site is plain files, with no server behind it. Until an address is given it stays shut and says so. To connect it, write the address into `CONTACT_TO` in the script (section 6). Send then opens the visitor's own mail program with the message ready, addressed to that address. For a form that sends from the page itself, a form service is needed instead.
+The form in CONTACT has three boxes to write in (name, e-mail, message) and a Send button. It has nowhere of its own to send to: the site is plain files, with no server behind it. Until an address is given, people can write in it but Send stays off and a line under it says so. To connect it, write the address into `CONTACT_TO` in the script (section 6). Send then opens the visitor's own mail program with the message ready, addressed to that address. For a form that sends from the page itself, a form service is needed instead.
 
 The typeface is Bebas Neue. It has one weight and capitals only, so everything Latin reads in capitals whatever is typed. Titles are `--title` (1.5 times the text size).
 
-The titles are English; the text under them is Japanese (`<html lang="ja">`). Bebas Neue has no kana or kanji, so those are set in the reader's own gothic (Hiragino on Apple devices, Yu Gothic on Windows, Noto Sans on Android) at 0.7 of the text size, with more room between the lines. Latin words inside the Japanese stay in Bebas Neue, enlarged a little so their capitals stand as tall as the kanji. That is the `.panel:lang(ja)` rule.
+The titles are English; the text under them is Japanese (`<html lang="ja">`). Bebas Neue has no kana or kanji, so those are set in the reader's own gothic (Hiragino on Apple devices, Yu Gothic on Windows, Noto Sans on Android) at 0.68 of the text size, with more room between the lines; headings use the gothic's bold. Latin words inside the Japanese stay in Bebas Neue, enlarged a little so their capitals stand as tall as the kanji. That is the `.panel:lang(ja)` rule.
 
-The colours are two dark greens and white: blackened green `--bg` (`#1B2114`) at rest, dark forest moss `--bg-open` (`#252B1E`) while an item is open, and white `--ink` for the text and the wordmark. They are at the top of the `<style>` block, with three lighter strengths of the text colour beside them (`--ink-dim`, `--ink-hover-dim`, `--ink-faint`). The wordmark `ntskv.png` is white lettering on a transparent background; its worn texture is in the transparency. The page draws it in the text colour, so if `--ink` changes the wordmark follows.
+The colours are a bone page and one dark ink ("Bone and dead head"): bone `--bg` (`#E4DDCF`) at rest, a step lighter `--bg-open` (`#F0EBE0`) while an item is open, and dead head `--ink` (`#332024`) for the text and the wordmark. They are at the top of the `<style>` block, with the other strengths of the ink beside them: `--ink-dim` (resting titles), `--ink-hover-dim`, `--ink-faint` (hairlines), `--ink-soft` (explanations and labels) and `--ink-wash` (the fill of a field). `theme-color` in the `<head>` and `favicon.svg` carry the same two colours.
 
 The titles sit close, like the lines of one text. `--gap` is the room between them: 0.45rem at most, less on a short screen so that all the titles stay in view, and 0.2rem on touch screens, where every title is already a fingertip tall.
 
-Going down the list each title is a little fainter than the one above: full strength at the first, about three quarters at the last, and anything lower fades out towards the bottom edge. That is the mask on `.scroll`; the `0.75` in it sets how light the last title gets.
+Going down the list each title is a little fainter than the one above: full strength at the first, about three quarters at the last, and anything lower fades out towards the bottom edge. That is the mask on `.scroll`; `--fade-low` (0.75) sets how light the last title gets. While an item is open the fade steps aside (`body.has-open .scroll`): its text keeps full strength down to the last few lines of the screen, and what scrolls up is gone before it reaches the logo.
 
 The timings sit at the top of the `<script>`: `WEAR_CLICKS` (17), `QUIET` (the pause that makes a click a new press), `PICTURE_GROW` (how long the bits take to gather into the picture), `PICTURE_HOLD` (how long it stands), `FADE_SPREAD`, `FADE_EACH`, `PAGE_FADE` (how long the empty page takes to turn white, and to turn back) and `IDLE_WAIT` (how long an empty page waits for a click before it moves on by itself).
 
@@ -65,7 +65,7 @@ Quick taps on a phone do not zoom the page (`touch-action: manipulation`); pinch
 
 ## Temporary: the colour tester
 
-While the colour is being decided, CONTACT holds a small tester above its form. **Previous** and **Next** step the whole page through seventy-five trial colours; **Darker**, **Base** and **Lighter** give three shades of the one on show. The name and number of the colour are written above the buttons. A last row, **Forest**, **Mountain**, **City** and **Sea**, shows one of the four pictures of the ending at once, without wearing the logo away first, and then puts the page back.
+While the colour is being decided, CONTACT holds a small tester under its form. Three colours are left in it: **Bone and dead head** (the one the page wears), **Petrol and bone** and **Dead head and bone**. **Previous** and **Next** step the whole page through them; **Darker**, **Base** and **Lighter** give three shades of the one on show. The name and number of the colour are written above the buttons. A last row, **Forest**, **Mountain**, **City** and **Sea**, shows each of the four pictures of the ending at once, without wearing the logo away first; afterwards the page is as it was.
 
 It changes the page only in the browser where it is pressed, and nothing is stored: a reload puts the live colour back. Every visitor can see it while it is there.
 

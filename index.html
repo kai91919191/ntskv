@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NTSKV</title>
 <meta name="description" content="NTSKV">
-<meta name="theme-color" content="#1B2114">
+<meta name="theme-color" content="#E4DDCF">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -21,13 +21,17 @@
   unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
 }
 :root {
-  /* Palette: two dark greens and white */
-  --bg: #1B2114;        /* blackened green: the page at rest */
-  --bg-open: #252B1E;   /* dark forest moss: a step lighter while an item is open */
-  --ink: #FFFFFF;       /* white: text and wordmark */
-  --ink-dim: rgba(255, 255, 255, 0.6);
-  --ink-hover-dim: rgba(255, 255, 255, 0.75);
-  --ink-faint: rgba(255, 255, 255, 0.3);
+  /* Palette: a bone page and one dark ink ("Bone and dead head") */
+  --bg: #E4DDCF;        /* bone: the page at rest */
+  --bg-open: #F0EBE0;   /* a step lighter while an item is open */
+  --ink: #332024;       /* dead head: text and wordmark */
+  --ink-dim: rgba(51, 32, 36, 0.6);         /* resting titles */
+  --ink-hover-dim: rgba(51, 32, 36, 0.75);
+  --ink-faint: rgba(51, 32, 36, 0.3);       /* hairlines */
+  --ink-soft: rgba(51, 32, 36, 0.78);       /* the second voice in the text: explanations, labels */
+  --ink-wash: rgba(51, 32, 36, 0.06);       /* the fill of a field to write in */
+  --logo-filter: brightness(0);             /* see .brand img */
+  --on-white: #332024;                      /* the darker of page and ink: what still shows on the white page */
   --gutter: 0.75rem;
   --top: max(22vh, 5.4rem);  /* where the first line sits */
   --rows: 6;                 /* how many titles there are */
@@ -39,6 +43,9 @@
   --gap: clamp(0.2rem, (84 * var(--vh) - var(--top) - var(--rows) * var(--row)) / (var(--rows) - 1), 0.45rem);
 }
 @supports (height: 1dvh) { :root { --vh: 1dvh; } }
+/* Registered so the fade can move smoothly when an item opens (a browser that does not know @property just switches). */
+@property --fade-to { syntax: '<length-percentage>'; inherits: true; initial-value: 88%; }
+@property --fade-low { syntax: '<number>'; inherits: true; initial-value: 0.75; }
 /* Quick taps must never zoom the page (the logo gets tapped many times in a row). Pinch zoom still works. */
 * { touch-action: manipulation; }
 html, body { margin: 0; height: 100%; }
@@ -84,9 +91,15 @@ body.has-open { background: var(--bg-open); }
      full strength at the first title, about three quarters at the last, and out to nothing at the bottom edge. */
   --fade-from: calc(var(--top) + var(--row) / 2);
   --fade-to: min(calc(var(--top) + (var(--rows) - 1) * (var(--row) + var(--gap)) + var(--row) / 2), 88%);
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 var(--fade-from), rgba(0, 0, 0, 0.75) var(--fade-to), transparent);
-          mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 var(--fade-from), rgba(0, 0, 0, 0.75) var(--fade-to), transparent);
+  --fade-low: 0.75;
+  --fade-in: 0%;
+  -webkit-mask-image: linear-gradient(to bottom, transparent var(--fade-in), #000 22%, #000 var(--fade-from), rgba(0, 0, 0, var(--fade-low)) var(--fade-to), transparent);
+          mask-image: linear-gradient(to bottom, transparent var(--fade-in), #000 22%, #000 var(--fade-from), rgba(0, 0, 0, var(--fade-low)) var(--fade-to), transparent);
+  transition: --fade-to 0.45s ease, --fade-low 0.45s ease;
 }
+/* An open item is there to be read: its text keeps full strength down to the last few lines of the screen,
+   and what scrolls up past the logo is gone before it reaches it. */
+body.has-open .scroll { --fade-to: 93%; --fade-low: 1; --fade-in: 9%; }
 .list {
   display: flex; flex-direction: column; gap: var(--gap);
   box-sizing: border-box; min-height: 100%;
@@ -110,7 +123,7 @@ body.has-open .list { padding-bottom: 44vh; }
   opacity: 0; visibility: hidden;
   transition: opacity 0.3s ease, visibility 0s linear 0.35s;
 }
-.panel p { margin: 0; padding: 0.3em 0 0.7em; max-width: 46ch; }
+.panel p { margin: 0; }
 .entry.on .panel { grid-template-rows: 1fr; }
 .entry.on .panel > div { opacity: 1; visibility: visible; transition-delay: 0s; }
 
@@ -141,67 +154,90 @@ body.gone .scroll { overflow: hidden; }
 /* The empty page can turn white and come back. Both ways it takes its time. */
 body.slow { transition-duration: var(--page-fade, 3.6s); transition-timing-function: ease-in-out; }
 body.white { background: #FFFFFF; }
-body.white .brand:focus-visible { outline-color: var(--bg); }   /* a focus ring that shows on white */
+body.white .brand:focus-visible { outline-color: var(--on-white); }   /* a focus ring that shows on white: the darker of the page and the ink */
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* The text is Japanese. Bebas Neue has no kana or kanji, so those are set in the reader's own gothic, smaller than
+/* ---- What the items hold ----------------------------------------------------------------------
+   The text is Japanese. Bebas Neue has no kana or kanji, so those are set in the reader's own gothic, smaller than
    the capitals and with more room between the lines. Latin words among them stay in Bebas Neue, enlarged a little
-   ('Bebas Neue JA', the same file) so that their capitals stand as tall as the kanji beside them. */
+   ('Bebas Neue JA', the same file) so that their capitals stand as tall as the kanji beside them.
+
+   Every item is a ledger: rows parted by hairlines, each with a heading in the strong weight and its explanation
+   in the softer ink. On a wide screen the heading and the explanation sit side by side. */
 @font-face {
   font-family: 'Bebas Neue JA'; font-style: normal; font-weight: 400; font-display: swap;
   src: url(fonts/bebas-neue-latin.woff2) format('woff2'); size-adjust: 128%;
   unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
 }
 .panel:lang(ja) {
-  font-family: 'Bebas Neue JA', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Noto Sans JP', 'Noto Sans CJK JP', sans-serif;
-  font-size: 0.7rem; font-weight: 500; line-height: 1.65; letter-spacing: 0.04em;
+  font-family: 'Bebas Neue JA', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic Medium', 'Yu Gothic', 'Noto Sans JP', 'Noto Sans CJK JP', sans-serif;
+  font-size: 0.68rem; font-weight: 400; line-height: 1.75; letter-spacing: 0.04em;
   line-break: strict; word-break: auto-phrase; text-autospace: normal;
 }
-.panel:lang(ja) p, .panel:lang(ja) .facts { max-width: 26em; }
-
-/* What the items hold. Everything is in the one size, so a name and the line under it
-   are told apart by strength: the name at full strength, its line resting like a closed title. */
-.panel h3 { margin: 0; padding: 0.3em 0 0; font: inherit; }
-.panel h3 + p { padding-top: 0; }
-.panel .quiet { color: var(--ink-dim); }
-/* A picture that is still to come: a flat block of the text colour, a third strong, with its words on it. */
-.ph {
-  display: grid; place-items: center; box-sizing: border-box;
-  width: min(100%, 15em); aspect-ratio: 3 / 2; margin: 0.2em 0 0.8em; padding: 0.4em;
-  background: var(--ink-faint); text-align: center;
+.rows, .years, .facts { list-style: none; margin: 0; padding: 0.45em 0 0.7em; max-width: 32em; }
+.rows > li, .years > li { padding: 0.85em 0 1em; border-top: 1px solid var(--ink-faint); }
+.panel h3 {
+  margin: 0; font: inherit; font-size: 1.2em; font-weight: 600; line-height: 1.5; letter-spacing: 0.03em;
+  font-synthesis: weight;              /* where the reader's gothic has no bold of its own, let the browser thicken it */
+  -webkit-font-feature-settings: "palt"; font-feature-settings: "palt";
 }
-.ph.mark { width: 7.5em; aspect-ratio: 1; }               /* a logo */
-/* Company facts: a resting label, then the fact. */
-.facts { display: grid; grid-template-columns: auto 1fr; gap: 0 1em; margin: 0; padding: 0.3em 0 0.7em; max-width: 46ch; }
-.facts dt { color: var(--ink-dim); }
-.facts dd { margin: 0; }
-/* The form: three lines to write on and one word to send it. */
-.form { display: grid; gap: 0.6em; max-width: 24em; padding: 0.3em 0 0; }
-.form label { display: grid; color: var(--ink-dim); }
+.rows p, .years p { margin-top: 0.3em; color: var(--ink-soft); }
+/* Where a thing stands: about to start, or resting. */
+.state {
+  display: inline-block; margin-left: 0.8em; padding: 0 0.6em; border: 1px solid currentColor;
+  font-size: 0.68em; font-weight: 400; line-height: 1.75; letter-spacing: 0.06em; vertical-align: 0.2em; white-space: nowrap;
+  -webkit-font-feature-settings: normal; font-feature-settings: normal;
+}
+/* HISTORY: the year stands in the capitals' typeface at the head of its row; the telling runs the full width under it. */
+.years > li { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); column-gap: 0.4rem; align-items: baseline; }
+.years time {
+  font-family: 'Bebas Neue', 'Arial Narrow', sans-serif; font-size: 0.95rem; line-height: 1; letter-spacing: 0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.years h3 { grid-column: 2; }
+.years p { grid-column: 1 / -1; }
+/* ABOUT: a label, then the fact. */
+.facts { display: grid; grid-template-columns: 5.6em minmax(0, 1fr); }
+.facts dt, .facts dd { margin: 0; padding: 0.75em 0 0.85em; border-top: 1px solid var(--ink-faint); }
+.facts dt { color: var(--ink-soft); }
+@media (min-width: 900px) {
+  .rows, .years, .facts { max-width: 46em; }
+  .rows > li { display: grid; grid-template-columns: 17em minmax(0, 1fr); column-gap: 2em; align-items: baseline; }
+  .rows p { margin-top: 0; }
+  .years > li { grid-template-columns: 4.6rem 14.5em minmax(0, 1fr); column-gap: 0; }
+  .years h3 { padding-right: 1.5em; }
+  .years p { grid-column: 3; margin-top: 0; }
+  .facts { grid-template-columns: 9em minmax(0, 1fr); }
+}
+/* CONTACT: three boxes to write in and one button. */
+.form { display: grid; gap: 1.1em; max-width: 26em; padding: 0.9em 0 0.5em; }
+.form label { display: grid; gap: 0.4em; font-weight: 600; font-synthesis: weight; }
 .form input, .form textarea {
   -webkit-appearance: none; appearance: none; box-sizing: border-box; display: block; width: 100%;
-  margin: 0; padding: 0.1em 0 0.15em; border: 0; border-bottom: 1px solid var(--ink-dim); border-radius: 0;
-  background: none; color: var(--ink); font: inherit; letter-spacing: inherit;
+  margin: 0; padding: 0.6em 0.7em; border: 1px solid var(--ink-dim); border-radius: 0;
+  background: var(--ink-wash); color: var(--ink);
+  font: inherit; font-weight: 400; font-size: max(16px, 1em); line-height: 1.6; letter-spacing: inherit;   /* under 16px an iPhone zooms in on the field */
+  -webkit-user-select: text; user-select: text;
 }
-.form textarea { min-height: 3.9em; resize: vertical; }
-.form input:focus, .form textarea:focus { outline: none; border-bottom: 2px solid var(--ink); padding-bottom: calc(0.15em - 1px); }
+.form textarea { min-height: 9em; resize: vertical; }
+.form input:focus, .form textarea:focus { outline: 2px solid var(--ink); outline-offset: -1px; background: transparent; }
 .form button {
-  -webkit-appearance: none; appearance: none; justify-self: start;
-  background: none; border: 0; margin: 0; padding: 0;
-  font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer;
+  -webkit-appearance: none; appearance: none; justify-self: start; box-sizing: border-box;
+  min-width: 9em; min-height: 44px; margin: 0; padding: 0.55em 1.6em; border: 1px solid var(--ink); border-radius: 0;
+  background: var(--ink); color: var(--bg-open);
+  font: inherit; font-weight: 600; font-synthesis: weight; letter-spacing: 0.2em; text-indent: 0.2em; cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  min-width: 44px; min-height: 44px; text-align: left;
 }
-.form button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-.form button[disabled] { color: var(--ink-dim); cursor: default; }
-.form p { padding-top: 0; }
+.form button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.form button[disabled] { background: transparent; color: var(--ink-dim); border-color: var(--ink-faint); cursor: default; }
+.form .note { color: var(--ink-soft); font-size: 0.9em; }
+.form .note:empty { display: none; }
 
 /* TEMPORARY: colour tester, inside CONTACT. It has three parts, each marked TEMPORARY: these styles,
    the markup in CONTACT and a block at the end of the script. Remove all three once the colour is chosen. */
 .try[hidden] { display: none; }
-.try { padding-bottom: 0.7em; font-family: 'Bebas Neue', 'Arial Narrow', sans-serif; font-size: 1rem; font-weight: 400; line-height: 1.2; letter-spacing: 0.03em; }
-.try + .form { margin-top: 0.9em; }                      /* a breath between the tester and the form */
+.try { margin-top: 1.2em; padding: 0.7em 0 0.7em; border-top: 1px solid var(--ink-faint); max-width: 26em; font-family: 'Bebas Neue', 'Arial Narrow', sans-serif; font-size: 1rem; font-weight: 400; line-height: 1.2; letter-spacing: 0.03em; }
 .try p { padding-bottom: 0.2em; }
 .try-dim { color: var(--ink-dim); }
 .try-row { display: flex; flex-wrap: wrap; column-gap: 1.2em; }
@@ -237,32 +273,73 @@ body.white .brand:focus-visible { outline-color: var(--bg); }   /* a focus ring 
       <section class="entry">
         <h2><button type="button" class="title" aria-expanded="false" aria-controls="p1">SERVICES</button></h2>
         <div class="panel" id="p1"><div>
-          <h3>きみのなぜ <span class="quiet">創刊準備中</span></h3>
-          <p class="quiet">お子さま一人ひとりに合わせて作る月刊誌。好きなテーマと文章の難しさを選ぶと、その子のための1冊が毎月届きます。</p>
-          <h3>コンサルティング・Webデザイン</h3>
-          <p class="quiet">事業のコンサルティングと、UI/UXの視点から考えるWebデザイン。</p>
-          <h3>Moguu <span class="quiet">休止中</span></h3>
-          <div class="ph mark" role="img" aria-label="Moguuのロゴが入ります">[ロゴ]</div>
-          <p class="quiet">飲食店の空席を埋めるサービス。資金を調達できず、いまは休止しています。</p>
+          <ul class="rows">
+            <li>
+              <h3>きみのなぜ<span class="state">創刊準備中</span></h3>
+              <p>お子さま一人ひとりに合わせて作る月刊誌。好きなテーマと文章の難しさを選ぶと、その子のための1冊が毎月届きます。</p>
+            </li>
+            <li>
+              <h3>新規事業立ち上げのコンサルティング</h3>
+              <p>アイデアの段階から立ち上げまで、いっしょに進めます。</p>
+            </li>
+            <li>
+              <h3>HP・UI/UXの制作と改善</h3>
+              <p>Webサイトやサービスの画面を、使う人の目線でつくり、改善します。</p>
+            </li>
+            <li>
+              <h3>Moguu<span class="state">休止中</span></h3>
+              <p>飲食店の空席を埋めるアプリ。資金調達がむずかしく、いまは休止しています。そのうち、またやります。</p>
+            </li>
+          </ul>
         </div></div>
       </section>
 
       <section class="entry">
         <h2><button type="button" class="title" aria-expanded="false" aria-controls="p2">PRINCIPLES</button></h2>
         <div class="panel" id="p2"><div>
-          <p>0から10をつくるのが専門です。儲かるかどうかより、まだ誰も本気で試していないものをつくります。</p>
-          <p>創造性を追い求めます。人生はゲーム。なんでも面白くします。</p>
+          <ul class="rows">
+            <li>
+              <h3>0から10をつくる</h3>
+              <p>儲かるかどうかより、まだ誰も本気で試していないものをつくります。</p>
+            </li>
+            <li>
+              <h3>人生はゲーム</h3>
+              <p>創造性を追い求め、なんでも面白くします。</p>
+            </li>
+          </ul>
         </div></div>
       </section>
 
       <section class="entry">
         <h2><button type="button" class="title" aria-expanded="false" aria-controls="p3">HISTORY</button></h2>
         <div class="panel" id="p3"><div>
-          <p>創業者のKai Kawatsunaは、フレグランスの会社をつくりました。</p>
-          <div class="ph" role="img" aria-label="フレグランスの会社の写真がグレーで入ります。「売却しました。」">売却しました。</div>
-          <p>次にMoguuを始めました。資金を調達できず、失敗しました。</p>
-          <p>その後は、他社のコンサルティングやWebデザインの仕事をしています。</p>
-          <p>いまは「きみのなぜ」をつくっています。</p>
+          <ol class="years">
+            <li>
+              <time datetime="2024">2024</time>
+              <h3>CELESを売却</h3>
+              <p>創業者のソールズベリーが、香水の量り売りサイト「CELES」を運営する株式会社The Fragrance Companyを売却しました。</p>
+            </li>
+            <li>
+              <time datetime="2024-11">2024.11</time>
+              <h3>株式会社Moguuを設立</h3>
+              <p>いまの株式会社んつくです。飲食店向けのプラットフォームづくりを始めました。</p>
+            </li>
+            <li>
+              <time datetime="2026-03">2026.03</time>
+              <h3>「Moguu」を公開</h3>
+              <p>飲食店の空席を埋めるアプリを、渋谷・恵比寿で始めました。資金調達がむずかしく、いまは休止しています。そのうち、またやります。</p>
+            </li>
+            <li>
+              <time datetime="2026">2026</time>
+              <h3>立ち上げとWebの支援</h3>
+              <p>新規事業の立ち上げと、Webサイト・UI/UXの制作を支援。飲食店やECなど、さまざまな会社の仕事を受けました。</p>
+            </li>
+            <li>
+              <time datetime="2027-02">2027.02</time>
+              <h3>「きみのなぜ」をリリース予定</h3>
+              <p>支援のなかで多くの人と出会い、AIの受託開発などを経て構想した、お子さま一人ひとりに合わせて作る月刊誌です。</p>
+            </li>
+          </ol>
         </div></div>
       </section>
 
@@ -277,7 +354,7 @@ body.white .brand:focus-visible { outline-color: var(--bg); }   /* a focus ring 
           <dl class="facts">
             <dt>会社名</dt><dd>株式会社んつく（NTSKV）</dd>
             <dt>代表</dt><dd>Kai Kawatsuna</dd>
-            <dt>設立</dt><dd>2024年</dd>
+            <dt>設立</dt><dd>2024年11月</dd>
             <dt>所在地</dt><dd>東京都</dd>
             <dt>事業内容</dt><dd>新規事業、コンサルティング、Webデザイン</dd>
           </dl>
@@ -287,10 +364,17 @@ body.white .brand:focus-visible { outline-color: var(--bg); }   /* a focus ring 
       <section class="entry">
         <h2><button type="button" class="title" aria-expanded="false" aria-controls="p6">CONTACT</button></h2>
         <div class="panel" id="p6"><div>
-          <!-- TEMPORARY: colour tester. Steps the whole page through the trial colours. Remove with its styles and its script.
-               It sits above the contact form while it is here, so its buttons stay in reach on a phone. -->
+          <form class="form" id="contact" novalidate>
+            <label>お名前 <input type="text" name="name" autocomplete="name"></label>
+            <label>メールアドレス <input type="email" name="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false"></label>
+            <label>お問い合わせ内容 <textarea name="message" rows="6"></textarea></label>
+            <button type="submit" disabled>送信</button>
+            <p class="note" id="contact-note" role="status">ただいま準備中です。まだ送信できません。</p>
+          </form>
+          <!-- TEMPORARY: colour tester. Steps the whole page through the three colours still in the running.
+               Remove with its styles and its script. -->
           <div class="try" id="try" lang="en" hidden>
-            <p aria-live="polite"><span class="try-dim" id="try-count">Colour 1/75</span><br><span id="try-name">Blackened green</span></p>
+            <p aria-live="polite"><span class="try-dim" id="try-count">Colour 1/3</span><br><span id="try-name">Bone and dead head</span></p>
             <div class="try-row">
               <button type="button" class="try-b" data-try="-1">‹ Previous</button>
               <button type="button" class="try-b" data-try="1">Next ›</button>
@@ -308,13 +392,6 @@ body.white .brand:focus-visible { outline-color: var(--bg); }   /* a focus ring 
               <button type="button" class="try-b" data-picture="3">Sea</button>
             </div>
           </div>
-          <form class="form" id="contact" novalidate>
-            <label>お名前 <input type="text" name="name" autocomplete="name"></label>
-            <label>メールアドレス <input type="email" name="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false"></label>
-            <label>お問い合わせ内容 <textarea name="message" rows="3"></textarea></label>
-            <button type="submit" disabled>送信</button>
-            <p class="quiet" id="contact-note" role="status">[準備中：まだ送信できません]</p>
-          </form>
         </div></div>
       </section>
 
@@ -1384,88 +1461,16 @@ body.white .brand:focus-visible { outline-color: var(--bg); }   /* a focus ring 
   })();
 
   // ---- TEMPORARY: colour tester (the buttons inside CONTACT) -----------------------
-  // Steps the whole page through the trial colours, the same ones as in the colour lab and under
-  // the same names, so one can be judged on the real page. Nothing is stored: a reload puts the
+  // Steps the whole page through the three colours still in the running (the first is the one the
+  // page wears), under the same names as in the colour lab. Nothing is stored: a reload puts the
   // live colour back. Four more buttons show the pictures of the ending at once, one each. Remove this block, the markup in CONTACT and the styles marked TEMPORARY
   // once the colour is chosen, and write the chosen values into :root.
   (function () {
     // name, text colour, then page closed and page expanded for: darker, base, lighter
     var COLOURS = [
-      ['Blackened green', '#FFFFFF', '#11170A', '#1A2014', '#1B2114', '#252B1E', '#262C1F', '#30362A'],
-      ['Dried blood', '#FFFFFF', '#530003', '#87020C', '#630D0D', '#961B1B', '#6F201C', '#A2312C'],
-      ['Moss green', '#FFFFFF', '#272F0B', '#364117', '#323B17', '#424D23', '#3E4725', '#4E5932'],
-      ['Dark forest green', '#FFFFFF', '#031D0E', '#0A2D1A', '#0D2818', '#173925', '#1A3323', '#254431'],
-      ['Blood red', '#FFFFFF', '#440002', '#750302', '#570003', '#8A0303', '#631612', '#96231B'],
-      ['Burnt orange', '#FFFFFF', '#5A2701', '#793600', '#6C3001', '#8B4004', '#783E19', '#974F21'],
-      ['Mustard yellow', '#FFFFFF', '#524205', '#685614', '#5E4E16', '#756324', '#6A5B29', '#817037'],
-      ['Pale yellow', '#1A1607', '#CDC48E', '#D9D2A6', '#DCD39C', '#E8E1B4', '#EAE2AE', '#F6F0C5'],
-      ['Dusty purple', '#FFFFFF', '#352737', '#49374B', '#413243', '#554357', '#4D3E4E', '#615063'],
-      ['Deep purple', '#FFFFFF', '#1B082D', '#2E1544', '#261339', '#392151', '#311F44', '#442E5C'],
-      ['Midnight blue', '#FFFFFF', '#030923', '#0B193B', '#09142F', '#152447', '#141F39', '#213052'],
-      ['Muted blue', '#FFFFFF', '#1B3048', '#28435D', '#263C54', '#344F6A', '#33485F', '#425B75'],
-      ['Steel blue', '#FFFFFF', '#293C46', '#384F5A', '#354852', '#445B67', '#42545E', '#526873'],
-      ['Warm grey', '#FFFFFF', '#211D19', '#312D28', '#2C2824', '#3D3833', '#37332F', '#49443F'],
-      ['Cold grey', '#FFFFFF', '#171C20', '#272D30', '#22272B', '#32383C', '#2D3236', '#3E4448'],
-      ['Black and white', '#FFFFFF', '#040404', '#121212', '#0B0B0B', '#1C1C1C', '#151515', '#272727'],
-      ['Sepia', '#FFFFFF', '#372308', '#4B3415', '#432E14', '#584021', '#4E3A22', '#644D30'],
-      ['Dark brown', '#FFFFFF', '#220E03', '#351B0C', '#2D180C', '#412617', '#382318', '#4C3224'],
-      ['Rust', '#FFFFFF', '#551A00', '#792800', '#652405', '#8B3103', '#713319', '#97411E'],
-      ['Oxblood', '#FFFFFF', '#200001', '#380000', '#2D0306', '#4A0000', '#380F11', '#56130D'],
-      ['Ward green', '#FFFFFF', '#23362E', '#32493F', '#2E4239', '#3E554B', '#3B4E45', '#4B6158'],
-      ['Petrol', '#FFFFFF', '#002123', '#003336', '#012D2F', '#0B3F42', '#12383A', '#1E4B4D'],
-      ['Ash rose', '#FFFFFF', '#4F3333', '#654444', '#5C3F3F', '#725050', '#684C4C', '#7E5D5D'],
-      ['Sodium', '#ECE09A', '#0F0C01', '#1D1A07', '#191606', '#282511', '#232011', '#33301D'],
-      ['Fog', '#0F130E', '#818680', '#949992', '#8E948D', '#A2A7A0', '#9CA29B', '#B0B5AE'],
-      ['Bone', '#14110C', '#D5CEC1', '#E1DCD1', '#E4DDCF', '#F0EBE0', '#F3ECDF', '#FBF6EC'],
-      ['Old photograph', '#2C1909', '#BAA686', '#CAB89B', '#C8B494', '#D9C6A9', '#D6C3A4', '#E7D5B9'],
-      ['Bruise to blood', '#FFFFFF', '#1A072B', '#4F000B', '#251237', '#5D0F16', '#301E42', '#692123'],
-      ['Moss to rust', '#FFFFFF', '#1F2708', '#5F2104', '#2A3214', '#6D2E13', '#353D21', '#793C24'],
-      ['Ember', '#FFFFFF', '#080604', '#5E2702', '#110E0B', '#6E3108', '#1B1815', '#7A3F1D'],
-      ['Dead head', '#FFFFFF', '#281519', '#3D272B', '#332024', '#493236', '#3E2B2F', '#553E42'],
-      ['Drab 448', '#FFFFFF', '#2B230F', '#3E351F', '#362E1A', '#4A412A', '#413A27', '#564D37'],
-      ['Eigengrau', '#FFFFFF', '#0C0C13', '#1A1A22', '#16161D', '#25252D', '#202027', '#303038'],
-      ['Black petrol', '#FFFFFF', '#000E10', '#001F21', '#00191B', '#002B2D', '#0A2325', '#113638'],
-      ['Deep sea', '#FFFFFF', '#00121E', '#002334', '#001D2B', '#012F42', '#0C2835', '#133B4D'],
-      ['Abyss', '#FFFFFF', '#000312', '#04102A', '#030A1D', '#0C1B36', '#0B1427', '#172640'],
-      ['Lake fog', '#FFFFFF', '#162628', '#24383A', '#213133', '#2F4446', '#2D3C3E', '#3C5052'],
-      ['Petrol to rust', '#FFFFFF', '#001C1E', '#541F08', '#00282A', '#612B15', '#103335', '#6D3924'],
-      ['Minato night', '#FFFFFF', '#00081D', '#002A2E', '#041228', '#03363B', '#0E1D32', '#174146'],
-      ['Blue hour', '#FFFFFF', '#0E0F2F', '#1D1F46', '#181A3B', '#272A53', '#232646', '#32365E'],
-      ['Harbour lights', '#F4DDAF', '#00091B', '#051831', '#041326', '#0F233D', '#0E1E30', '#1B2E48'],
-      ['Chalk', '#13120E', '#D5D4CE', '#E2E1DD', '#E4E3DD', '#F1F0EC', '#F3F2EC', '#F8F7F3'],
-      ['Old bone', '#18130A', '#C7BDA6', '#D5CCB9', '#D6CBB4', '#E4DBC7', '#E4DAC4', '#F2EAD7'],
-      ['Ash bone', '#13110E', '#B9B5AF', '#C8C5C0', '#C7C3BD', '#D7D4CE', '#D5D2CC', '#E6E3DD'],
-      ['Marrow', '#1C110E', '#D8C4BC', '#E3D3CC', '#E7D3CA', '#F2E2DB', '#F5E2D9', '#FFF2EC'],
-      ['Bone and petrol', '#012D2F', '#D5CEC1', '#E1DCD1', '#E4DDCF', '#F0EBE0', '#F3ECDF', '#FBF6EC'],
-      ['Navy and gold', '#D4AF37', '#010B26', '#091B3F', '#071632', '#13264B', '#12213C', '#1F3256'],
-      ['Midnight and yellow', '#F2DC70', '#010416', '#06132F', '#040D21', '#0F1E3B', '#0D172B', '#1A2946'],
-      ['Royal blue and gold', '#F0DDA5', '#041854', '#0F2A70', '#0D2561', '#1A377E', '#1A326B', '#284588'],
-      ['Ink and old gold', '#D7B66D', '#020A18', '#0C1A2C', '#091423', '#162538', '#141F2D', '#223043'],
-      ['Petrol and gold', '#E9C769', '#002123', '#003336', '#012D2F', '#0B3F42', '#12383A', '#1E4B4D'],
-      ['Gold leaf', '#091938', '#CEAC46', '#DCC06C', '#DDBA56', '#EBCF7A', '#EAC96D', '#F8DE8F'],
+      ['Bone and dead head', '#332024', '#D5CEC1', '#E1DCD1', '#E4DDCF', '#F0EBE0', '#F3ECDF', '#FBF6EC'],
       ['Petrol and bone', '#E4DDCF', '#002123', '#003336', '#012D2F', '#0B3F42', '#12383A', '#1E4B4D'],
-      ['Navy and bone', '#E4DDCF', '#010B26', '#091B3F', '#071632', '#13264B', '#12213C', '#1F3256'],
-      ['Bone and navy', '#091938', '#D5CEC1', '#E1DCD1', '#E4DDCF', '#F0EBE0', '#F3ECDF', '#FBF6EC'],
-      ['Bone and blood', '#4F0A0D', '#D5CEC1', '#E1DCD1', '#E4DDCF', '#F0EBE0', '#F3ECDF', '#FBF6EC'],
-      ['Petrol to night', '#FFFFFF', '#002123', '#061739', '#012D2F', '#102245', '#12383A', '#1C2E50'],
-      ['Storm blue', '#FFFFFF', '#071725', '#14293A', '#112230', '#1F3446', '#1D2D3B', '#2C4051'],
-      ['Indigo and brass', '#D2B373', '#0D082C', '#1B1645', '#161338', '#252252', '#201F42', '#302F5D'],
-      ['Night and copper', '#E79E6B', '#00091B', '#051831', '#041326', '#0F233D', '#0E1E30', '#1B2E48'],
-      ['Aubergine', '#FFFFFF', '#1A0616', '#2D1329', '#251020', '#391E34', '#301B2A', '#442A3F'],
-      ['Tar', '#FFFFFF', '#080602', '#18150C', '#110F08', '#221F16', '#1B1912', '#2D2A21'],
-      ['Verdigris', '#FFFFFF', '#10302A', '#1F443C', '#1C3C35', '#2B5048', '#2A4841', '#395C54'],
-      ['Phosphor', '#90E9A3', '#010502', '#061309', '#060E07', '#101D13', '#0F1811', '#1B281E'],
-      ['Amber screen', '#F5B75B', '#070401', '#160F07', '#100B06', '#211910', '#1A150F', '#2C241B'],
-      ['Silver screen', '#C8CBCE', '#030303', '#0D0E10', '#090909', '#17181A', '#131313', '#222224'],
-      ['Blueprint', '#D5ECF8', '#002859', '#023978', '#02336C', '#124686', '#154076', '#255390'],
-      ['Darkroom', '#F9786A', '#070000', '#1A0203', '#110303', '#250A09', '#1B0B0A', '#301514'],
-      ['Hazard', '#F0D862', '#1A1C1E', '#2B2D30', '#252729', '#36383B', '#303234', '#424447'],
-      ['Ice', '#091938', '#CDDBE5', '#DAE5EB', '#DCEAF4', '#E9F4FA', '#EFF8FF', '#EEF9FE'],
-      ['Ash pink', '#331725', '#D5BBBE', '#E1CACD', '#E4C9CC', '#F0D9DC', '#F2D8DB', '#FEE8EB'],
-      ['Red brick', '#F0EBE0', '#3E120B', '#562219', '#4B1E16', '#632E24', '#562B23', '#6F3B31'],
-      ['Dead head and bone', '#E4DDCF', '#281519', '#3D272B', '#332024', '#493236', '#3E2B2F', '#553E42'],
-      ['Dark forest and bone', '#E4DDCF', '#031D0E', '#0A2D1A', '#0D2818', '#173925', '#1A3323', '#254431'],
-      ['Bone and dead head', '#332024', '#D5CEC1', '#E1DCD1', '#E4DDCF', '#F0EBE0', '#F3ECDF', '#FBF6EC']
+      ['Dead head and bone', '#E4DDCF', '#281519', '#3D272B', '#332024', '#493236', '#3E2B2F', '#553E42']
     ];
     var SHADES = ['darker', 'base', 'lighter'];
     var box = document.getElementById('try');
@@ -1483,6 +1488,9 @@ body.white .brand:focus-visible { outline-color: var(--bg); }   /* a focus ring 
       root.setProperty('--ink-dim', 'rgba(' + rgb + ', 0.6)');
       root.setProperty('--ink-hover-dim', 'rgba(' + rgb + ', 0.75)');
       root.setProperty('--ink-faint', 'rgba(' + rgb + ', 0.3)');
+      root.setProperty('--ink-soft', 'rgba(' + rgb + ', 0.78)');
+      root.setProperty('--ink-wash', 'rgba(' + rgb + ', 0.06)');
+      root.setProperty('--on-white', 0.2126 * r + 0.7152 * g + 0.0722 * b < 128 ? ink : bg);
       root.setProperty('--logo-filter', 0.2126 * r + 0.7152 * g + 0.0722 * b < 128 ? 'brightness(0)' : 'none');
       if (themeMeta) themeMeta.setAttribute('content', bg);
       logo.recolour();
