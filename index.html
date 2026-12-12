@@ -37,6 +37,7 @@
   --rows: 6;                 /* how many titles there are */
   --title: 1.5rem;           /* size of the titles; the text under them is 1rem */
   --row: var(--title);       /* height of one title line */
+  --pin: calc(var(--gutter) + 0.8rem - var(--row) / 2);   /* where an open title sits: at the head of the page, level with the logo */
   --vh: 1vh;
   /* The room between the titles: close, like the lines of one text, and closer still on a short
      screen, worked out so that all of them stay in view. */
@@ -46,6 +47,8 @@
 /* Registered so the fade can move smoothly when an item opens (a browser that does not know @property just switches). */
 @property --fade-to { syntax: '<length-percentage>'; inherits: true; initial-value: 88%; }
 @property --fade-low { syntax: '<number>'; inherits: true; initial-value: 0.75; }
+@property --fade-in { syntax: '<length-percentage>'; inherits: true; initial-value: 0%; }
+@property --fade-full { syntax: '<length-percentage>'; inherits: true; initial-value: 22%; }
 /* Quick taps must never zoom the page (the logo gets tapped many times in a row). Pinch zoom still works. */
 * { touch-action: manipulation; }
 html, body { margin: 0; height: 100%; }
@@ -93,21 +96,25 @@ body.has-open { background: var(--bg-open); }
   --fade-to: min(calc(var(--top) + (var(--rows) - 1) * (var(--row) + var(--gap)) + var(--row) / 2), 88%);
   --fade-low: 0.75;
   --fade-in: 0%;
-  -webkit-mask-image: linear-gradient(to bottom, transparent var(--fade-in), #000 22%, #000 var(--fade-from), rgba(0, 0, 0, var(--fade-low)) var(--fade-to), transparent);
-          mask-image: linear-gradient(to bottom, transparent var(--fade-in), #000 22%, #000 var(--fade-from), rgba(0, 0, 0, var(--fade-low)) var(--fade-to), transparent);
-  transition: --fade-to 0.45s ease, --fade-low 0.45s ease;
+  --fade-full: 22%;
+  -webkit-mask-image: linear-gradient(to bottom, transparent var(--fade-in), #000 var(--fade-full), #000 var(--fade-from), rgba(0, 0, 0, var(--fade-low)) var(--fade-to), transparent);
+          mask-image: linear-gradient(to bottom, transparent var(--fade-in), #000 var(--fade-full), #000 var(--fade-from), rgba(0, 0, 0, var(--fade-low)) var(--fade-to), transparent);
+  transition: --fade-to 0.45s ease, --fade-low 0.45s ease, --fade-in 0.35s ease, --fade-full 0.35s ease;
+  scroll-padding-top: var(--pin);      /* the script reads this to know where an open title belongs */
 }
-/* An open item is there to be read: its text keeps full strength down to the last few lines of the screen,
-   and what scrolls up past the logo is gone before it reaches it. */
-body.has-open .scroll { --fade-to: 93%; --fade-low: 1; --fade-in: 9%; }
+/* An open item is there to be read. Its title goes to the head of the page, beside the logo, and its text keeps
+   full strength down to the last few lines of the screen. Nothing shows above the title. */
+body.has-open .scroll { --fade-to: 93%; --fade-low: 1; --fade-in: calc(var(--pin) - 2px); --fade-full: var(--pin); }
+/* Scrolled on past the title (.past, set by the script): what goes up fades out before it reaches the logo. */
+body.has-open.past .scroll { --fade-in: 9%; --fade-full: 22%; }
 .list {
   display: flex; flex-direction: column; gap: var(--gap);
   box-sizing: border-box; min-height: 100%;
   padding: var(--top) var(--gutter) 14vh;
   transition: padding-bottom 0.5s ease;
 }
-/* An open item is brought up to the first line; that needs room to scroll into. */
-body.has-open .list { padding-bottom: 44vh; }
+/* An open item is brought up to the head of the page; that needs room to scroll into, even for the last title. */
+body.has-open .list { padding-bottom: calc(100 * var(--vh) - var(--pin) - var(--row)); }
 
 .entry h2 { margin: 0; font: inherit; }
 .title {
@@ -159,12 +166,12 @@ body.white .brand:focus-visible { outline-color: var(--on-white); }   /* a focus
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ---- What the items hold ----------------------------------------------------------------------
-   The text is Japanese. Bebas Neue has no kana or kanji, so those are set in the reader's own gothic, smaller than
-   the capitals and with more room between the lines. Latin words among them stay in Bebas Neue, enlarged a little
-   ('Bebas Neue JA', the same file) so that their capitals stand as tall as the kanji beside them.
+   Set the way a company page is: small, even text in plain tables. A label on the left, what belongs to it on the
+   right, a hairline between the rows. Everything an item has to say fits on the screen it opens on, without scrolling.
 
-   Every item is a ledger: rows parted by hairlines, each with a heading in the strong weight and its explanation
-   in the softer ink. On a wide screen the heading and the explanation sit side by side. */
+   The text is Japanese. Bebas Neue has no kana or kanji, so those are set in the reader's own gothic. Latin words
+   among them stay in Bebas Neue, enlarged a little ('Bebas Neue JA', the same file) so that their capitals stand as
+   tall as the kanji beside them. */
 @font-face {
   font-family: 'Bebas Neue JA'; font-style: normal; font-weight: 400; font-display: swap;
   src: url(fonts/bebas-neue-latin.woff2) format('woff2'); size-adjust: 128%;
@@ -172,72 +179,62 @@ body.white .brand:focus-visible { outline-color: var(--on-white); }   /* a focus
 }
 .panel:lang(ja) {
   font-family: 'Bebas Neue JA', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic Medium', 'Yu Gothic', 'Noto Sans JP', 'Noto Sans CJK JP', sans-serif;
-  font-size: 0.68rem; font-weight: 400; line-height: 1.75; letter-spacing: 0.04em;
+  font-size: clamp(13px, 0.55rem, 15px);   /* the size of reading text, whatever the size of the titles */
+  font-weight: 400; line-height: 1.7; letter-spacing: 0.04em;
   line-break: strict; word-break: auto-phrase; text-autospace: normal;
 }
-.rows, .years, .facts { list-style: none; margin: 0; padding: 0.45em 0 0.7em; max-width: 32em; }
-.rows > li, .years > li { padding: 0.85em 0 1em; border-top: 1px solid var(--ink-faint); }
+.rows, .years, .facts { list-style: none; margin: 0; padding: 0.5em 0 0.9em; max-width: 34em; }
+.rows > li, .years > li { padding: 0.62em 0 0.72em; border-top: 1px solid var(--ink-faint); }
+/* SERVICES, PRINCIPLES: a name in the strong weight, and one or two lines about it. */
 .panel h3 {
-  margin: 0; font: inherit; font-size: 1.2em; font-weight: 600; line-height: 1.5; letter-spacing: 0.03em;
+  margin: 0; font: inherit; font-size: 1.06em; font-weight: 600; line-height: 1.6;
   font-synthesis: weight;              /* where the reader's gothic has no bold of its own, let the browser thicken it */
-  -webkit-font-feature-settings: "palt"; font-feature-settings: "palt";
 }
-.rows p, .years p { margin-top: 0.3em; color: var(--ink-soft); }
+.rows p { color: var(--ink-soft); }
 /* Where a thing stands: about to start, or resting. */
 .state {
-  display: inline-block; margin-left: 0.8em; padding: 0 0.6em; border: 1px solid currentColor;
-  font-size: 0.68em; font-weight: 400; line-height: 1.75; letter-spacing: 0.06em; vertical-align: 0.2em; white-space: nowrap;
-  -webkit-font-feature-settings: normal; font-feature-settings: normal;
+  display: inline-block; margin-left: 0.8em; padding: 0 0.55em; border: 1px solid currentColor;
+  font-size: 0.74em; font-weight: 400; line-height: 1.6; letter-spacing: 0.06em; vertical-align: 0.12em; white-space: nowrap;
 }
-/* HISTORY: the year stands in the capitals' typeface at the head of its row; the telling runs the full width under it. */
-.years > li { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); column-gap: 0.4rem; align-items: baseline; }
-.years time {
-  font-family: 'Bebas Neue', 'Arial Narrow', sans-serif; font-size: 0.95rem; line-height: 1; letter-spacing: 0.03em;
-  font-variant-numeric: tabular-nums;
-}
-.years h3 { grid-column: 2; }
-.years p { grid-column: 1 / -1; }
-/* ABOUT: a label, then the fact. */
-.facts { display: grid; grid-template-columns: 5.6em minmax(0, 1fr); }
-.facts dt, .facts dd { margin: 0; padding: 0.75em 0 0.85em; border-top: 1px solid var(--ink-faint); }
-.facts dt { color: var(--ink-soft); }
+/* HISTORY and ABOUT: the same table. When, or what; then the fact. */
+.years > li, .facts { display: grid; grid-template-columns: 6.4em minmax(0, 1fr); column-gap: 0.8em; }
+.years time, .facts dt { color: var(--ink-soft); }
+.facts dt, .facts dd { margin: 0; padding: 0.62em 0 0.72em; border-top: 1px solid var(--ink-faint); }
+.facts { column-gap: 0; }
+.facts dt { padding-right: 0.8em; }
 @media (min-width: 900px) {
   .rows, .years, .facts { max-width: 46em; }
-  .rows > li { display: grid; grid-template-columns: 17em minmax(0, 1fr); column-gap: 2em; align-items: baseline; }
-  .rows p { margin-top: 0; }
-  .years > li { grid-template-columns: 4.6rem 14.5em minmax(0, 1fr); column-gap: 0; }
-  .years h3 { padding-right: 1.5em; }
-  .years p { grid-column: 3; margin-top: 0; }
-  .facts { grid-template-columns: 9em minmax(0, 1fr); }
+  .rows > li { display: grid; grid-template-columns: 19em minmax(0, 1fr); column-gap: 1em; align-items: baseline; }
+  .years > li, .facts { grid-template-columns: 9em minmax(0, 1fr); }
 }
 /* CONTACT: three boxes to write in and one button. */
-.form { display: grid; gap: 1.1em; max-width: 26em; padding: 0.9em 0 0.5em; }
-.form label { display: grid; gap: 0.4em; font-weight: 600; font-synthesis: weight; }
+.form { display: grid; gap: 0.85em; max-width: 30em; padding: 0.8em 0 0.4em; }
+.form label { display: grid; gap: 0.3em; }
 .form input, .form textarea {
   -webkit-appearance: none; appearance: none; box-sizing: border-box; display: block; width: 100%;
-  margin: 0; padding: 0.6em 0.7em; border: 1px solid var(--ink-dim); border-radius: 0;
+  margin: 0; padding: 0.45em 0.6em; border: 1px solid var(--ink-dim); border-radius: 0;
   background: var(--ink-wash); color: var(--ink);
-  font: inherit; font-weight: 400; font-size: max(16px, 1em); line-height: 1.6; letter-spacing: inherit;   /* under 16px an iPhone zooms in on the field */
+  font: inherit; font-size: 16px; line-height: 1.5; letter-spacing: 0.02em;   /* under 16px an iPhone zooms in on the field */
   -webkit-user-select: text; user-select: text;
 }
-.form textarea { min-height: 9em; resize: vertical; }
+.form textarea { min-height: 7.5em; resize: vertical; }
 .form input:focus, .form textarea:focus { outline: 2px solid var(--ink); outline-offset: -1px; background: transparent; }
 .form button {
   -webkit-appearance: none; appearance: none; justify-self: start; box-sizing: border-box;
-  min-width: 9em; min-height: 44px; margin: 0; padding: 0.55em 1.6em; border: 1px solid var(--ink); border-radius: 0;
+  min-width: 9em; min-height: 44px; margin: 0; padding: 0.5em 1.6em; border: 1px solid var(--ink); border-radius: 0;
   background: var(--ink); color: var(--bg-open);
   font: inherit; font-weight: 600; font-synthesis: weight; letter-spacing: 0.2em; text-indent: 0.2em; cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 .form button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .form button[disabled] { background: transparent; color: var(--ink-dim); border-color: var(--ink-faint); cursor: default; }
-.form .note { color: var(--ink-soft); font-size: 0.9em; }
+.form .note { color: var(--ink-soft); }
 .form .note:empty { display: none; }
 
 /* TEMPORARY: colour tester, inside CONTACT. It has three parts, each marked TEMPORARY: these styles,
    the markup in CONTACT and a block at the end of the script. Remove all three once the colour is chosen. */
 .try[hidden] { display: none; }
-.try { margin-top: 1.2em; padding: 0.7em 0 0.7em; border-top: 1px solid var(--ink-faint); max-width: 26em; font-family: 'Bebas Neue', 'Arial Narrow', sans-serif; font-size: 1rem; font-weight: 400; line-height: 1.2; letter-spacing: 0.03em; }
+.try { margin-top: 1.6rem; padding: 0.5rem 0 0.5rem; border-top: 1px solid var(--ink-faint); max-width: calc(30 * clamp(13px, 0.55rem, 15px)); font-family: 'Bebas Neue', 'Arial Narrow', sans-serif; font-size: 0.74rem; font-weight: 400; line-height: 1.2; letter-spacing: 0.03em; }
 .try p { padding-bottom: 0.2em; }
 .try-dim { color: var(--ink-dim); }
 .try-row { display: flex; flex-wrap: wrap; column-gap: 1.2em; }
@@ -276,7 +273,7 @@ body.white .brand:focus-visible { outline-color: var(--on-white); }   /* a focus
           <ul class="rows">
             <li>
               <h3>きみのなぜ<span class="state">創刊準備中</span></h3>
-              <p>お子さま一人ひとりに合わせて作る月刊誌。好きなテーマと文章の難しさを選ぶと、その子のための1冊が毎月届きます。</p>
+              <p>お子さま一人ひとりに合わせて作る月刊誌。好きなテーマと文章の難しさを選べます。</p>
             </li>
             <li>
               <h3>新規事業立ち上げのコンサルティング</h3>
@@ -288,7 +285,7 @@ body.white .brand:focus-visible { outline-color: var(--on-white); }   /* a focus
             </li>
             <li>
               <h3>Moguu<span class="state">休止中</span></h3>
-              <p>飲食店の空席を埋めるアプリ。資金調達がむずかしく、いまは休止しています。そのうち、またやります。</p>
+              <p>飲食店の空席を埋めるアプリ。資金調達がむずかしく休止中。そのうち、またやります。</p>
             </li>
           </ul>
         </div></div>
@@ -314,31 +311,11 @@ body.white .brand:focus-visible { outline-color: var(--on-white); }   /* a focus
         <h2><button type="button" class="title" aria-expanded="false" aria-controls="p3">HISTORY</button></h2>
         <div class="panel" id="p3"><div>
           <ol class="years">
-            <li>
-              <time datetime="2024">2024</time>
-              <h3>CELESを売却</h3>
-              <p>創業者のソールズベリーが、香水の量り売りサイト「CELES」を運営する株式会社The Fragrance Companyを売却しました。</p>
-            </li>
-            <li>
-              <time datetime="2024-11">2024.11</time>
-              <h3>株式会社Moguuを設立</h3>
-              <p>いまの株式会社んつくです。飲食店向けのプラットフォームづくりを始めました。</p>
-            </li>
-            <li>
-              <time datetime="2026-03">2026.03</time>
-              <h3>「Moguu」を公開</h3>
-              <p>飲食店の空席を埋めるアプリを、渋谷・恵比寿で始めました。資金調達がむずかしく、いまは休止しています。そのうち、またやります。</p>
-            </li>
-            <li>
-              <time datetime="2026">2026</time>
-              <h3>立ち上げとWebの支援</h3>
-              <p>新規事業の立ち上げと、Webサイト・UI/UXの制作を支援。飲食店やECなど、さまざまな会社の仕事を受けました。</p>
-            </li>
-            <li>
-              <time datetime="2027-02">2027.02</time>
-              <h3>「きみのなぜ」をリリース予定</h3>
-              <p>支援のなかで多くの人と出会い、AIの受託開発などを経て構想した、お子さま一人ひとりに合わせて作る月刊誌です。</p>
-            </li>
+            <li><time datetime="2024">2024年</time><p>創業者のソールズベリーが、香水の量り売りサイト「CELES」を運営する株式会社The Fragrance Companyを売却。</p></li>
+            <li><time datetime="2024-11">2024年11月</time><p>株式会社Moguu（現・株式会社んつく）を設立。</p></li>
+            <li><time datetime="2026-03">2026年3月</time><p>飲食店向けプラットフォーム「Moguu」を公開。資金調達がむずかしく休止。そのうち、またやります。</p></li>
+            <li><time datetime="2026">2026年</time><p>新規事業の立ち上げと、Web・UI/UXの制作を支援。飲食店やECなど、さまざまな会社から受託。</p></li>
+            <li><time datetime="2027-02">2027年2月</time><p>支援を通じて多くの人と出会い、AIの受託開発などから構想した「きみのなぜ」をリリース予定。</p></li>
           </ol>
         </div></div>
       </section>
@@ -367,7 +344,7 @@ body.white .brand:focus-visible { outline-color: var(--on-white); }   /* a focus
           <form class="form" id="contact" novalidate>
             <label>お名前 <input type="text" name="name" autocomplete="name"></label>
             <label>メールアドレス <input type="email" name="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false"></label>
-            <label>お問い合わせ内容 <textarea name="message" rows="6"></textarea></label>
+            <label>お問い合わせ内容 <textarea name="message" rows="5"></textarea></label>
             <button type="submit" disabled>送信</button>
             <p class="note" id="contact-note" role="status">ただいま準備中です。まだ送信できません。</p>
           </form>
@@ -459,10 +436,17 @@ body.white .brand:focus-visible { outline-color: var(--on-white); }   /* a focus
       }
     });
     body.classList.toggle('has-open', !!entry);
+    body.classList.remove('past');
   }
+  // Has the reader scrolled on past the open title? Then the top of the page fades again (see .past).
+  scroller.addEventListener('scroll', function () {
+    if (!open) return;
+    body.classList.toggle('past', open.getBoundingClientRect().top - scroller.getBoundingClientRect().top < pin() - 8);
+  }, { passive: true });
 
-  // Keep the opened item at the same height on screen as the first item of the list,
-  // following it while the panels above and below animate open and shut.
+  // Bring the opened item to the head of the page (the pin: level with the logo), and keep it
+  // there while the panels above and below animate open and shut.
+  function pin() { return parseFloat(getComputedStyle(scroller).scrollPaddingTop) || 0; }
   function follow(entry) {
     cancelAnimationFrame(followRaf);
     var reduce = calm();
@@ -471,7 +455,7 @@ body.white .brand:focus-visible { outline-color: var(--on-white); }   /* a focus
     following = true;
     function step(now) {
       if (!following) return;
-      var want = scroller.getBoundingClientRect().top + parseFloat(getComputedStyle(list).paddingTop);
+      var want = scroller.getBoundingClientRect().top + pin();
       var max = scroller.scrollHeight - scroller.clientHeight;
       var goal = Math.max(0, Math.min(max, scroller.scrollTop + entry.getBoundingClientRect().top - want));
       var over = now - t0 > (reduce ? 150 : 900);

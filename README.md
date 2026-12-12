@@ -1,6 +1,6 @@
 # NTSKV
 
-The NTSKV website: one page, six titles (SERVICES, PRINCIPLES, HISTORY, EGO, ABOUT, CONTACT). Clicking a title opens its text and lightens the background.
+The NTSKV website: one page, six titles (SERVICES, PRINCIPLES, HISTORY, EGO, ABOUT, CONTACT). Clicking a title opens it: the title goes to the head of the page, level with the logo, its text shows under it, and the background lightens. Clicking it again, or the logo, puts the list back.
 
 Live at https://kai91919191.github.io/ntskv/
 
@@ -36,12 +36,14 @@ The picture is worked out for the screen it is shown on, and it is drawn afresh 
 
 Each item in `index.html` is a `<section class="entry">`. Change the title inside the `<button>` and the text inside the panel under it. To add an item, copy a whole section, give its panel a new `id` (and match it in `aria-controls`), and change `--rows` at the top of the `<style>` block to the new number of titles.
 
-An open item is a small ledger: rows parted by hairlines, each with a heading and its explanation. On a phone the explanation sits under the heading; on a wide screen beside it.
+An open item is set like a company page: small, even text in plain tables, a hairline between the rows. Everything an item says fits on the screen it opens on, without scrolling, down to a small phone (`scripts/test_fit.py` in the working notes measures this on six screen sizes).
 
-- `<ul class="rows">` holds SERVICES and PRINCIPLES. Each `<li>` has an `<h3>` (the name) and a `<p>` (the explanation). `<span class="state">` inside the heading is the small boxed note saying where a thing stands (創刊準備中, 休止中).
-- `<ol class="years">` holds HISTORY. Each `<li>` has a `<time>` (the year, set in the capitals' typeface), an `<h3>` and a `<p>`.
-- `<dl class="facts">` holds the company facts in ABOUT: `<dt>` the label, `<dd>` the fact.
+- `<ul class="rows">` holds SERVICES and PRINCIPLES. Each `<li>` has an `<h3>` (the name, bold) and a `<p>` (one or two lines about it). `<span class="state">` inside the heading is the small boxed note saying where a thing stands (創刊準備中, 休止中). On a wide screen the name and its lines sit side by side.
+- `<ol class="years">` holds HISTORY: each `<li>` is a `<time>` (2024年11月) and a `<p>`. No headings.
+- `<dl class="facts">` holds the company facts in ABOUT: `<dt>` the label, `<dd>` the fact. It is the same table as HISTORY.
 - `<form class="form">` is the contact form.
+
+Keep the lines short: a new row costs about 40 px of height on a phone, and the longest item (HISTORY) has about 40 px to spare on the smallest one.
 
 EGO is empty on purpose.
 
@@ -51,13 +53,13 @@ The form in CONTACT has three boxes to write in (name, e-mail, message) and a Se
 
 The typeface is Bebas Neue. It has one weight and capitals only, so everything Latin reads in capitals whatever is typed. Titles are `--title` (1.5 times the text size).
 
-The titles are English; the text under them is Japanese (`<html lang="ja">`). Bebas Neue has no kana or kanji, so those are set in the reader's own gothic (Hiragino on Apple devices, Yu Gothic on Windows, Noto Sans on Android) at 0.68 of the text size, with more room between the lines; headings use the gothic's bold. Latin words inside the Japanese stay in Bebas Neue, enlarged a little so their capitals stand as tall as the kanji. That is the `.panel:lang(ja)` rule.
+The titles are English; the text under them is Japanese (`<html lang="ja">`). Bebas Neue has no kana or kanji, so those are set in the reader's own gothic (Hiragino on Apple devices, Yu Gothic on Windows, Noto Sans on Android) at reading size: 13 px on a phone, up to 15 px on a wide screen, whatever the size of the titles. Latin words inside the Japanese stay in Bebas Neue, enlarged a little so their capitals stand as tall as the kanji. That is the `.panel:lang(ja)` rule.
 
 The colours are a bone page and one dark ink ("Bone and dead head"): bone `--bg` (`#E4DDCF`) at rest, a step lighter `--bg-open` (`#F0EBE0`) while an item is open, and dead head `--ink` (`#332024`) for the text and the wordmark. They are at the top of the `<style>` block, with the other strengths of the ink beside them: `--ink-dim` (resting titles), `--ink-hover-dim`, `--ink-faint` (hairlines), `--ink-soft` (explanations and labels) and `--ink-wash` (the fill of a field). `theme-color` in the `<head>` and `favicon.svg` carry the same two colours.
 
 The titles sit close, like the lines of one text. `--gap` is the room between them: 0.45rem at most, less on a short screen so that all the titles stay in view, and 0.2rem on touch screens, where every title is already a fingertip tall.
 
-Going down the list each title is a little fainter than the one above: full strength at the first, about three quarters at the last, and anything lower fades out towards the bottom edge. That is the mask on `.scroll`; `--fade-low` (0.75) sets how light the last title gets. While an item is open the fade steps aside (`body.has-open .scroll`): its text keeps full strength down to the last few lines of the screen, and what scrolls up is gone before it reaches the logo.
+Going down the list each title is a little fainter than the one above: full strength at the first, about three quarters at the last, and anything lower fades out towards the bottom edge. That is the mask on `.scroll`; `--fade-low` (0.75) sets how light the last title gets. While an item is open the fade steps aside (`body.has-open .scroll`): the text keeps full strength down to the last few lines of the screen. `--pin` is where the open title sits. If the reader scrolls on past it, the script adds `past` to the body and the top of the page fades again, so nothing runs under the logo.
 
 The timings sit at the top of the `<script>`: `WEAR_CLICKS` (17), `QUIET` (the pause that makes a click a new press), `PICTURE_GROW` (how long the bits take to gather into the picture), `PICTURE_HOLD` (how long it stands), `FADE_SPREAD`, `FADE_EACH`, `PAGE_FADE` (how long the empty page takes to turn white, and to turn back) and `IDLE_WAIT` (how long an empty page waits for a click before it moves on by itself).
 
