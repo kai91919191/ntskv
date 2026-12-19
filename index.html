@@ -40,7 +40,7 @@
   --vh: 1vh;
   /* The room between the titles: close, like the lines of one text, and closer still on a short
      screen, worked out so that all of them stay in view. */
-  --gap: clamp(0.2rem, (84 * var(--vh) - var(--top) - var(--rows) * var(--row)) / (var(--rows) - 1), 0.45rem);
+  --gap: clamp(0.2rem, (84 * var(--vh) - var(--top) - var(--rows) * var(--row)) / (var(--rows) - 1), 0.7rem);
 }
 @supports (height: 1dvh) { :root { --vh: 1dvh; } }
 /* Registered so the fade can move smoothly when an item opens (a browser that does not know @property just switches). */
@@ -115,6 +115,13 @@ body.has-open .list { padding-bottom: 22vh; }
   font-size: var(--title); line-height: 1;
   transition: color 0.2s ease, font-size 0.45s ease;
 }
+.title::before {
+  content: ''; display: inline-block; width: 0; height: 0; margin-right: 0.34em; vertical-align: 0.13em;
+  border-left: 0.3em solid currentColor; border-top: 0.2em solid transparent; border-bottom: 0.2em solid transparent;
+  transition: transform 0.25s ease;
+}
+.entry.on .title::before { transform: rotate(90deg); }
+.title.code:not(.decoded)::before { display: none; }   /* a title resting as hex or bits is only its digits */
 .title:focus-visible, .brand:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 
 .panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.35s ease; }
@@ -217,7 +224,7 @@ html[data-ground="dark"] .mark .on-dark { display: block; }
   .rows.marked p { grid-column: 2; align-self: start; }
   .facts { grid-template-columns: 9em minmax(0, 1fr); }
 }
-/* CONTACT: three boxes to write in and one button. */
+/* CONTACT: four boxes to write in and one button. */
 .form { display: grid; gap: 0.85em; max-width: 30em; padding: 0.8em 0 0.4em; }
 .form label { display: grid; gap: 0.3em; }
 .form input, .form textarea {
@@ -261,7 +268,7 @@ html[data-ground="dark"] .mark .on-dark { display: block; }
 .brand img { filter: var(--logo-filter, none); }   /* only seen if the logo cannot be redrawn in the text colour: then it is at least dark on a light page */
 
 @media (pointer: coarse) {
-  :root { --row: max(44px, var(--title)); --gap: 0.2rem; }  /* on touch screens every title is at least a fingertip tall, so less is needed between */
+  :root { --row: max(44px, var(--title)); --gap: 0.55rem; }  /* on touch screens every title is at least a fingertip tall, so a little less is needed between */
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
 </style>
@@ -324,6 +331,7 @@ html[data-ground="dark"] .mark .on-dark { display: block; }
           <form class="form" id="contact" novalidate>
             <label>お名前 <input type="text" name="name" autocomplete="name"></label>
             <label>メールアドレス <input type="email" name="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false"></label>
+            <label>件名 <input type="text" name="subject"></label>
             <label>お問い合わせ内容 <textarea name="message" rows="5"></textarea></label>
             <button type="submit" disabled>送信</button>
             <p class="note" id="contact-note" role="status">お問い合わせフォームは現在準備中です。</p>
@@ -1413,9 +1421,9 @@ html[data-ground="dark"] .mark .on-dark { display: block; }
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       if (!CONTACT_TO) return;
-      var f = form.elements, name = f['name'].value.trim(), mail = f['email'].value.trim(), text = f['message'].value.trim();
-      if (!name || !mail || !text) { note.textContent = 'お名前・メールアドレス・お問い合わせ内容をすべてご記入ください。'; return; }
-      location.href = 'mailto:' + CONTACT_TO + '?subject=' + encodeURIComponent('NTSKV お問い合わせ（' + name + '）')
+      var f = form.elements, name = f['name'].value.trim(), mail = f['email'].value.trim(), about = f['subject'].value.trim(), text = f['message'].value.trim();
+      if (!name || !mail || !about || !text) { note.textContent = 'お名前・メールアドレス・件名・お問い合わせ内容をすべてご記入ください。'; return; }
+      location.href = 'mailto:' + CONTACT_TO + '?subject=' + encodeURIComponent('【NTSKV お問い合わせ】' + about)
                     + '&body=' + encodeURIComponent(text + '\n\n' + name + '\n' + mail);
       note.textContent = 'メールアプリが開きます。そのまま送信してください。';
     });

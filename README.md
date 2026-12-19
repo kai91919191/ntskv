@@ -1,6 +1,6 @@
 # NTSKV
 
-The NTSKV website: one page, three titles (SERVICES, ABOUT, CONTACT). Clicking a title opens its text right under it, where it is, and lightens the background; the titles below move down to make room. Nothing scrolls by itself. Clicking the title again, or the logo, closes it.
+The NTSKV website: one page, three titles (SERVICES, ABOUT, CONTACT), each with a small triangle in front of it. Clicking a title opens its text right under it, where it is, and lightens the background; the triangle turns to point down and the titles below move down to make room. Nothing scrolls by itself. Clicking the title again, or the logo, closes it.
 
 Live at https://kai91919191.github.io/ntskv/
 
@@ -45,9 +45,9 @@ An open item is set like a company page: small, even text in plain tables, a hai
 
 ## The contact form
 
-The form in CONTACT has three boxes to write in (name, e-mail, message) and a Send button. It has nowhere of its own to send to: the site is plain files, with no server behind it. Until an address is given, people can write in it but Send stays off and a line under it says so. To connect it, write the address into `CONTACT_TO` in the script (section 6). Send then opens the visitor's own mail program with the message ready, addressed to that address. For a form that sends from the page itself, a form service is needed instead.
+The form in CONTACT has four boxes to write in (name, e-mail, subject, message) and a Send button. It has nowhere of its own to send to: the site is plain files, with no server behind it. Until an address is given, people can write in it but Send stays off and a line under it says so. To connect it, write the address into `CONTACT_TO` in the script (section 6). Send then opens the visitor's own mail program with the message ready, addressed to that address, the subject line taken from the form. For a form that sends from the page itself, a form service is needed instead.
 
-The typeface is Bebas Neue. It has one weight and capitals only, so everything Latin reads in capitals whatever is typed. Titles are `--title` (1.5 times the base size).
+The typeface is Bebas Neue. It has one weight and capitals only, so everything Latin reads in capitals whatever is typed. Titles are `--title` (1.5 times the base size). `--gap` is the space between them (a little wider now that there are three); the triangle is the `.title::before` rule.
 
 The titles are English; the text under them is Japanese (`<html lang="ja">`). Bebas Neue has no kana or kanji, so those are set in the reader's own gothic (Hiragino on Apple devices, Yu Gothic on Windows, Noto Sans on Android) at reading size: 13 px on a phone, up to 15 px on a wide screen, whatever the size of the titles. Latin words inside the Japanese stay in Bebas Neue, enlarged a little so their capitals stand as tall as the kanji. That is the `.panel:lang(ja)` rule.
 
