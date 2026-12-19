@@ -35,7 +35,8 @@
   --gutter: 0.75rem;
   --top: max(22vh, 5.4rem);  /* where the first line sits */
   --rows: 6;                 /* how many titles there are */
-  --title: 1.5rem;           /* size of the titles; the text under them is 1rem */
+  --title: 1.5rem;           /* size of the capitals: the logo's typeface, and the titles while they rest as hex */
+  --title-word: 1.2rem;      /* size of a title as a Japanese word: kana and kanji fill their square, so they are set smaller to stand as tall as the capitals did */
   --row: var(--title);       /* height of one title line */
   --vh: 1vh;
   /* The room between the titles: close, like the lines of one text, and closer still on a short
@@ -110,9 +111,13 @@ body.has-open .scroll { --fade-to: 93%; --fade-low: 1; --fade-in: 9%; }
 body.has-open .list { padding-bottom: 22vh; }
 
 .entry h2 { margin: 0; font: inherit; }
+/* The titles are Japanese words, in the reader's own gothic at its bold weight (Hiragino on Apple devices, Yu Gothic
+   on Windows, Noto Sans on Android; where a gothic has no bold of its own the browser may thicken it). Bebas Neue stays
+   first in the list for the hex and the bits they turn into: those are set at its one weight, so it is never thickened. */
 .title {
-  display: block; width: 100%; min-height: var(--row); text-align: left;
-  font-size: var(--title); line-height: 1;
+  display: flex; align-items: center; width: 100%; min-height: var(--row); text-align: left;
+  font-family: 'Bebas Neue', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Noto Sans JP', 'Noto Sans CJK JP', sans-serif;
+  font-size: var(--title-word); font-weight: 700; font-synthesis: weight; line-height: 1.1; letter-spacing: 0.06em;
   transition: color 0.2s ease, font-size 0.45s ease;
 }
 .title:focus-visible, .brand:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
@@ -136,12 +141,12 @@ body.has-open .entry:not(.on) .title:hover { color: var(--ink); }
 /* Titles resting as code (hex, then bits). Tabular digits keep the bits in a grid, and lines break
    only between whole bytes (the script leaves an invisible break point after each one).
    An opened title reads as its real word again. */
-.title.code { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.title.code.decoded { font-variant-numeric: normal; overflow-wrap: normal; }
+.title.code { display: block; font-size: var(--title); font-weight: 400; line-height: 1; letter-spacing: inherit; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.title.code.decoded { display: flex; font-size: var(--title-word); font-weight: 700; line-height: 1.1; letter-spacing: 0.06em; font-variant-numeric: normal; overflow-wrap: normal; }
 /* Bits are set smaller than letters, so the page does not run away: four bytes to a line on a phone,
    one line for each title on a wide screen. An opened title grows back into its word. */
 .title.bits { font-size: min(0.72 * var(--title), (100vw - 2 * var(--gutter)) / 13.6); letter-spacing: 0.02em; }
-.title.bits.decoded { font-size: var(--title); letter-spacing: inherit; }
+.title.bits.decoded { font-size: var(--title-word); letter-spacing: 0.06em; }
 .title .b { transition: opacity 1.5s ease; }
 body.fading .title .b { opacity: 0; }
 body.gone .list { visibility: hidden; }
@@ -278,7 +283,7 @@ html[data-ground="dark"] .mark .on-dark { display: block; }
     <div class="list">
 
       <section class="entry">
-        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p1">SERVICES</button></h2>
+        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p1">事業内容</button></h2>
         <div class="panel" id="p1"><div>
           <ul class="rows marked">
             <li>
@@ -301,7 +306,7 @@ html[data-ground="dark"] .mark .on-dark { display: block; }
       </section>
 
       <section class="entry">
-        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p2">PRINCIPLES</button></h2>
+        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p2">行動指針</button></h2>
         <div class="panel" id="p2"><div>
           <ul class="rows">
             <li>
@@ -321,7 +326,7 @@ html[data-ground="dark"] .mark .on-dark { display: block; }
       </section>
 
       <section class="entry">
-        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p3">HISTORY</button></h2>
+        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p3">沿革</button></h2>
         <div class="panel" id="p3"><div>
           <ol class="years">
             <li><time datetime="2024">2024年</time><p>創業者ソールズベリーが、香水の量り売りサイト「CELES」を運営する株式会社The Fragrance Companyを、M&amp;Aにより売却</p></li>
@@ -335,12 +340,12 @@ html[data-ground="dark"] .mark .on-dark { display: block; }
       </section>
 
       <section class="entry">
-        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p4">EGO</button></h2>
+        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p4">エゴ</button></h2>
         <div class="panel" id="p4"><div></div></div>
       </section>
 
       <section class="entry">
-        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p5">ABOUT</button></h2>
+        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p5">会社概要</button></h2>
         <div class="panel" id="p5"><div>
           <dl class="facts">
             <dt>会社名</dt><dd>株式会社んつく（NTSKV）</dd>
@@ -358,7 +363,7 @@ html[data-ground="dark"] .mark .on-dark { display: block; }
       </section>
 
       <section class="entry">
-        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p6">CONTACT</button></h2>
+        <h2><button type="button" class="title" aria-expanded="false" aria-controls="p6">お問い合わせ</button></h2>
         <div class="panel" id="p6"><div>
           <form class="form" id="contact" novalidate>
             <label>お名前 <input type="text" name="name" autocomplete="name"></label>

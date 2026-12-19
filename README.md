@@ -1,6 +1,6 @@
 # NTSKV
 
-The NTSKV website: one page, six titles (SERVICES, PRINCIPLES, HISTORY, EGO, ABOUT, CONTACT). Clicking a title opens its text right under it, where it is, and lightens the background; the titles below move down to make room. Nothing scrolls by itself. Clicking the title again, or the logo, closes it.
+The NTSKV website: one page, six titles in Japanese: 事業内容 (services), 行動指針 (principles), 沿革 (history), エゴ (ego), 会社概要 (about), お問い合わせ (contact). Clicking a title opens its text right under it, where it is, and lightens the background; the titles below move down to make room. Nothing scrolls by itself. Clicking the title again, or the logo, closes it.
 
 Live at https://kai91919191.github.io/ntskv/
 
@@ -29,7 +29,7 @@ The picture is worked out for the screen it is shown on, and it is drawn afresh 
 
 - `index.html` holds the page, its styles and its script.
 - `ntskv.png` is the wordmark: worn, letterpress-style lettering with a transparent background. The page redraws it in the text colour, whatever that is.
-- `logos/` holds the logos shown in SERVICES, the company's own: `kiminonaze.png` for a light page and `kiminonaze-on-dark.png` for a dark one (the page picks by itself), and `moguu.png`. The NTSKV mark there is `ntskv.png` again, drawn in the text colour.
+- `logos/` holds the logos shown in 事業内容, the company's own: `kiminonaze.png` for a light page and `kiminonaze-on-dark.png` for a dark one (the page picks by itself), and `moguu.png`. The NTSKV mark there is `ntskv.png` again, drawn in the text colour.
 - `fonts/` holds Bebas Neue (two small files, served from the site itself) and its licence, `OFL.txt`.
 - `favicon.svg` is the browser tab icon.
 
@@ -37,22 +37,24 @@ The picture is worked out for the screen it is shown on, and it is drawn afresh 
 
 Each item in `index.html` is a `<section class="entry">`. Change the title inside the `<button>` and the text inside the panel under it. To add an item, copy a whole section, give its panel a new `id` (and match it in `aria-controls`), and change `--rows` at the top of the `<style>` block to the new number of titles.
 
-An open item is set like a company page: small, even text in plain tables, a hairline between the rows. It opens in place, like any accordion; on a phone the lower items (HISTORY, CONTACT) run past the bottom of the screen and are read by scrolling.
+An open item is set like a company page: small, even text in plain tables, a hairline between the rows. It opens in place, like any accordion; on a phone the lower items (HISTORY, お問い合わせ) run past the bottom of the screen and are read by scrolling.
 
-- `<ul class="rows">` holds SERVICES and PRINCIPLES. Each `<li>` has an `<h3>` (the name, bold) and a `<p>` (a few lines about it). `<span class="state">` inside the heading is the small boxed note saying where a thing stands (創刊準備中, 休止中). In SERVICES (`class="rows marked"`) each `<li>` starts with `<div class="mark">`, the logo of that service: above the name on a phone, to its left on a wide screen.
-- `<ol class="years">` holds HISTORY: each `<li>` is a `<time>` (2024年11月) and a `<p>`. No headings.
-- `<dl class="facts">` holds the company facts in ABOUT: `<dt>` the label, `<dd>` the fact. It is the same table as HISTORY.
+- `<ul class="rows">` holds 事業内容 and 行動指針. Each `<li>` has an `<h3>` (the name, bold) and a `<p>` (a few lines about it). `<span class="state">` inside the heading is the small boxed note saying where a thing stands (創刊準備中, 休止中). In 事業内容 (`class="rows marked"`) each `<li>` starts with `<div class="mark">`, the logo of that service: above the name on a phone, to its left on a wide screen.
+- `<ol class="years">` holds 沿革: each `<li>` is a `<time>` (2024年11月) and a `<p>`. No headings.
+- `<dl class="facts">` holds the company facts in 会社概要: `<dt>` the label, `<dd>` the fact. It is the same table as 沿革.
 - `<form class="form">` is the contact form.
 
-EGO is empty on purpose.
+エゴ is empty on purpose.
 
 ## The contact form
 
-The form in CONTACT has three boxes to write in (name, e-mail, message) and a Send button. It has nowhere of its own to send to: the site is plain files, with no server behind it. Until an address is given, people can write in it but Send stays off and a line under it says so. To connect it, write the address into `CONTACT_TO` in the script (section 6). Send then opens the visitor's own mail program with the message ready, addressed to that address. For a form that sends from the page itself, a form service is needed instead.
+The form in お問い合わせ has three boxes to write in (name, e-mail, message) and a Send button. It has nowhere of its own to send to: the site is plain files, with no server behind it. Until an address is given, people can write in it but Send stays off and a line under it says so. To connect it, write the address into `CONTACT_TO` in the script (section 6). Send then opens the visitor's own mail program with the message ready, addressed to that address. For a form that sends from the page itself, a form service is needed instead.
 
-The typeface is Bebas Neue. It has one weight and capitals only, so everything Latin reads in capitals whatever is typed. Titles are `--title` (1.5 times the text size).
+The typeface of the logo, and of the hex and bits the titles turn into, is Bebas Neue: one weight, capitals only. `--title` (1.5 times the base size) is its size.
 
-The titles are English; the text under them is Japanese (`<html lang="ja">`). Bebas Neue has no kana or kanji, so those are set in the reader's own gothic (Hiragino on Apple devices, Yu Gothic on Windows, Noto Sans on Android) at reading size: 13 px on a phone, up to 15 px on a wide screen, whatever the size of the titles. Latin words inside the Japanese stay in Bebas Neue, enlarged a little so their capitals stand as tall as the kanji. That is the `.panel:lang(ja)` rule.
+Everything a visitor reads is Japanese (`<html lang="ja">`). Bebas Neue has no kana or kanji, so those are set in the reader's own gothic (Hiragino on Apple devices, Yu Gothic on Windows, Noto Sans on Android). The titles use its bold at `--title-word` (four fifths of `--title`, so the words stand about as tall as the capitals did). The text under them is at reading size: 13 px on a phone, up to 15 px on a wide screen. Latin words inside the Japanese text stay in Bebas Neue, enlarged a little so their capitals stand as tall as the kanji (the `.panel:lang(ja)` rule).
+
+When the logo is worn away, each title turns into the bytes of its own Japanese word (UTF-8, three bytes to a character), first as hex and then as bits.
 
 The colours are a bone page and one dark ink ("Bone and dead head"): bone `--bg` (`#E4DDCF`) at rest, a step lighter `--bg-open` (`#F0EBE0`) while an item is open, and dead head `--ink` (`#332024`) for the text and the wordmark. They are at the top of the `<style>` block, with the other strengths of the ink beside them: `--ink-dim` (resting titles), `--ink-hover-dim`, `--ink-faint` (hairlines), `--ink-soft` (explanations and labels) and `--ink-wash` (the fill of a field). `theme-color` in the `<head>` and `favicon.svg` carry the same two colours.
 
@@ -66,8 +68,8 @@ Quick taps on a phone do not zoom the page (`touch-action: manipulation`); pinch
 
 ## Temporary: the colour tester
 
-While the colour is being decided, CONTACT holds a small tester under its form. Three colours are left in it: **Bone and dead head** (the one the page wears), **Petrol and bone** and **Dead head and bone**. **Previous** and **Next** step the whole page through them; **Darker**, **Base** and **Lighter** give three shades of the one on show. The name and number of the colour are written above the buttons. A last row, **Forest**, **Mountain**, **City** and **Sea**, shows each of the four pictures of the ending at once, without wearing the logo away first; afterwards the page is as it was.
+While the colour is being decided, お問い合わせ holds a small tester under its form. Three colours are left in it: **Bone and dead head** (the one the page wears), **Petrol and bone** and **Dead head and bone**. **Previous** and **Next** step the whole page through them; **Darker**, **Base** and **Lighter** give three shades of the one on show. The name and number of the colour are written above the buttons. A last row, **Forest**, **Mountain**, **City** and **Sea**, shows each of the four pictures of the ending at once, without wearing the logo away first; afterwards the page is as it was.
 
 It changes the page only in the browser where it is pressed, and nothing is stored: a reload puts the live colour back. Every visitor can see it while it is there.
 
-To take it out once a colour is chosen, remove the three parts marked `TEMPORARY` in `index.html` (a block of styles, the markup inside CONTACT, and the last block of the script) and write the chosen values into `:root` at the top of the `<style>` block.
+To take it out once a colour is chosen, remove the three parts marked `TEMPORARY` in `index.html` (a block of styles, the markup inside お問い合わせ, and the last block of the script) and write the chosen values into `:root` at the top of the `<style>` block.
